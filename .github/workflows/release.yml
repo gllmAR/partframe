@@ -45,11 +45,12 @@ jobs:
         run: reuse lint
       - name: Install browser runtimes
         run: pnpm exec playwright install --with-deps chromium firefox
-      - name: Verify transactional update and baked assets
-        run: |
-          node packages/cli/dist/cli.js update --to 0.58.0
-          node packages/cli/dist/cli.js doctor
-          pnpm build:parts
+      - name: Install verified SolidCraft
+        run: node packages/cli/dist/cli.js update --to 0.58.0
+      - name: Check installation and baked drift
+        run: node packages/cli/dist/cli.js doctor
+      - name: Rebuild native recipes
+        run: pnpm build:parts
       - name: Verify native and upstream fixtures
         run: |
           node examples/verify-parts.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
