@@ -121,6 +121,7 @@ verifier also checks and runs SolidCraft's own example scripts.
 - [Roadmap](ROADMAP.md) — ordered workstreams, blockers, and acceptance criteria
 - [Agent guide](AGENTS.md) — architecture, contracts, testing, and contribution rules
 - [Documentation](docs/README.md) — live configurators, fence reference
+- [Authoring a part](docs/authoring.md) — parameters, configuration columns, rules, drawings
 - [SDD and requirements](docs/SDD.md)
 - [Upstream spike results](docs/spikes.md)
 - [Implementation handoff](docs/IMPLEMENTATION.md)

@@ -7,6 +7,7 @@ The normative documents and the results behind them:
 | [SDD](SDD.md) | Requirements R1–R10, interfaces, work packages, risks |
 | [Implementation handoff](IMPLEMENTATION.md) | Verified state, upstream contracts that gate v1, remaining work in order |
 | [Upstream spikes](spikes.md) | S1–S6 results on the released SolidCraft builds, recorded measurements |
+| [Authoring a part](authoring.md) | The convention behind the panel: parameters, configuration columns, range and allowed-values rules, drawings, baked outputs |
 
 This page also runs live configurators, because the documentation site loads
 `docsify-partframe`: the same `<part-frame>` element and the same self-hosted
