@@ -59,6 +59,8 @@ jobs:
           node examples/verify-upstream.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
       - name: Test documentation mounts
         run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/docs.spec.ts --project=chromium --grep 'mounts fences'
+      - name: Test documentation Markdown links
+        run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/docs.spec.ts --project=chromium --grep 'upgrades ordinary Markdown links'
       - name: Test documentation hash preview
         run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/docs.spec.ts --project=chromium --grep 'hash-checked preview'
       - name: Test documentation preset and route state

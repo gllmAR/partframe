@@ -25,7 +25,11 @@ test("the documentation mounts fences and upgrades links", async ({ page }) => {
     expect(await element.getAttribute("baked")).toBeNull();
   }
   await expect(page.locator("part-frame#docs-bracket").locator("iframe[data-partframe-solidcraft]")).toHaveCount(0);
+});
 
+test("the documentation upgrades ordinary Markdown links", async ({ page }) => {
+  await page.goto("/index.html#/docs/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".markdown-section h1")).toHaveText("Documentation", { timeout: 60_000 });
   const linked = page.locator("figure[data-partframe-linked]");
   await expect(linked).toHaveCount(5);
   expect(await page.locator("figure[data-partframe-linked] > part-frame").first().getAttribute("solidcraft")).toBeNull();
