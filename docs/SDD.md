@@ -252,6 +252,8 @@ The same `<part-frame>` element and the same self-hosted SolidCraft web build ru
 
 - **No page configuration.** `partframe update` writes `partframe.web.json` beside the pages it serves, and every host reads that one record: the element takes the web build's folder and the baked folder's name (`out/`) from it. A site without the manifest still works — the build is looked for at `solidcraft/` beside the page and previews in each design's `out/`.
 - **Loading.** `visible` (default), `eager` or `interaction`; baked previews only fill the wait and only when their hash matches (R10), and only for a design source.
+- **Framing.** Once the design, preset and URL values are applied, the element runs `view.fit` so the part fills the viewport; the editor's saved camera is not the reader's.
+- **Chrome.** SolidCraft's editing embed keeps its ribbon: no release accepts a flag, preference or command that hides it, and `?embed=editor` keeps it deliberately. `chrome="folded"` folds it to its 30 px tab row (`view.ribbon_tabs_only`); `chrome="minimal"` also hides the Browser, the History bar and the navigation bar (`view.browser`, `view.timeline`, `view.navigation_bar`). The page never patches the build to get more room; the read-only embed (`?embed&open=<url>`) has no ribbon at all but is a different mode.
 - **Narrowing.** `params` and `preset` only narrow what the design offers (R3).
 - **Shareable state** in the URL fragment, namespaced by element id so several parts can share a page: `#vesa.row=VESA%20100&vesa.thickness=4%20mm`, values in SolidCraft's unit syntax.
 - **Safety.** Parts load only from an allow-list of origins (default: same origin); designs carrying plugins open with plugins off; a size cap applies (default 16 MiB, the embed's own limit).
@@ -274,6 +276,7 @@ These contracts are what agents implement and test against. S1 confirmed the Sol
 | `params` | Space-separated parameter names to show | all exposed parameters |
 | `loading` | `visible`, `eager`, `interaction` | `visible` |
 | `mode` | `configure` (panel + viewport), `view` (viewport only) | `configure` |
+| `chrome` | `full`, `folded` (ribbon tabs only), `minimal` (also hides Browser, History and navigation bar) | `full` |
 | `id` | Namespace for URL state | `part` |
 
 | Event | Detail |

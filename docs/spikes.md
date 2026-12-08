@@ -177,3 +177,38 @@ This also blocks complete linked `.scdwg` Commit in the extension.
 `examples/verify-upstream.mjs` independently verifies the two unchanged
 SolidCraft example scripts by SHA-256, builds native `.sc.json` designs,
 evaluates them, and exports the acceptance drawing to SVG and PDF.
+
+## S7 — editor embed chrome: the ribbon cannot be removed
+
+Searched the 0.58.0 sources (`apps/solidcraft-web`, `crates/ui-egui`), the
+0.58.0 command registry and the shipped wasm, then measured the pinned web
+build in headless Chromium at 1400 × 900.
+
+- **No hide.** `?embed=editor` keeps the ribbon on purpose — the shell test is
+  `embed_editor_keeps_the_ribbon_and_leaves_files_to_the_host`. `Launch::parse`
+  reads only `open` and `embed[=editor]`, so no query flag is honoured; there is
+  no `ribbon_hidden` preference and no `view.ribbon` command. Hiding every tab
+  (`hidden_toolbar_tabs`) leaves the tab row with its `+` and a hint.
+- **Fold.** `view.ribbon_tabs_only {on:true}` folds the ribbon to its tab row:
+  `RIBBON_HEIGHT` 117 px (30 tab row + 86 groups + 1) becomes 31 px, and a tab
+  click opens that tab's panels over the view without moving anything below.
+- **Hide the rest.** In the same session, `view.browser {visible:false}`,
+  `view.timeline {visible:false}` and `view.navigation_bar {visible:false}`
+  remove the 250 px Browser, the 30 px History bar and the view's bottom strip.
+  `view.parts_library` and `view.review` take the same `visible` parameter. All
+  are window UI state, never saved into the design, and the embed persists no
+  preferences.
+- **Measured.** Usable viewport goes from 1150 × 753 to 1400 × 869 CSS px
+  (≈ +40 % area) with the default chrome, and `ui.handles` loses every
+  `ribbon:section:*`, `browser:*` and `history:timeline-expand` handle — which
+  is how the browser test asserts it.
+- **Read-only embed.** `?embed&open=<url>` has no ribbon at all, only a 26 px
+  header, but keeps the Browser and History bar and is a different mode from the
+  editing embed partframe drives. A viewport-only embed is still
+  [upstream #8517](https://github.com/tangency-labs/solidcraft/issues/8517);
+  partframe asks for a `view.ribbon` / `&ribbon=0` flag upstream rather than
+  patching the build (R7).
+
+partframe exposes what exists as `chrome="folded" | "minimal"` on
+`<part-frame>` (WP7): registered commands only, applied after the design opens,
+best-effort so a release without one still opens the part.

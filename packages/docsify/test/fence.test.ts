@@ -10,6 +10,11 @@ describe("renderFence", () => {
     expect(html).toBe('<part-frame src="parts/plate.sc.json" solidcraft="examples/site/solidcraft/0.58.0/" baked="parts/out/" preset="Small" params="length width" loading="visible" mode="configure" id="plate"></part-frame>');
   });
 
+  it("passes the view options a viewing page needs", () => {
+    const html = renderFence("src=parts/bracket.sc.json mode=view chrome=minimal loading=interaction");
+    expect(html).toBe('<part-frame src="parts/bracket.sc.json" mode="view" chrome="minimal" loading="interaction"></part-frame>');
+  });
+
   it("drops attributes the element does not have and escapes the values it keeps", () => {
     const html = renderFence('src="a<&>.sc.json" onclick="alert(1)" style="x" preset="VESA 100"');
     expect(html).toBe('<part-frame src="a&lt;&amp;&gt;.sc.json" preset="VESA 100"></part-frame>');

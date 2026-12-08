@@ -14,7 +14,10 @@ assets are found in its own `out/` (`bakedDir`). The `solidcraft` and `baked`
 attributes still override both for a one-off page. Falls back to
 `solidcraft/` beside the page when no manifest is served.
 
-Supports `visible`, `eager`, and `interaction` loading; namespaced URL state;
+Opening a design ends with `view.fit`, so the part is framed whatever camera
+the editor saved. `chrome="folded"` folds SolidCraft's ribbon to its tab row and `chrome="minimal"`
+also hides the Browser, History bar and navigation bar — the embed cannot remove
+the ribbon itself. Supports `visible`, `eager`, and `interaction` loading; namespaced URL state;
 presets and coalesced parameter edits; hash-checked previews; native JSON
 Commit; and `pf-ready`, `pf-change`, `pf-error`, and `pf-commit` events.
 Live export bytes require upstream #15274; baked downloads work directly.

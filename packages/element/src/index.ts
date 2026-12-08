@@ -42,6 +42,7 @@ const STYLE = `
 .pf-stage { position:relative; min-height:260px; background:#f4f5f7; }
 .pf-frame { position:absolute; inset:0; }
 .pf-placeholder { position:absolute; inset:0; display:grid; place-items:center; padding:2rem; text-align:center; color:#68707b; }
+.pf-placeholder[hidden] { display:none; }
 .pf-preview { position:absolute; inset:0; width:100%; height:100%; }
 .pf-toolbar { display:flex; gap:.5rem; align-items:center; padding:.5rem .75rem; border-top:1px solid #e0e3e8; }
 button, input, select { font:inherit; }
@@ -102,7 +103,7 @@ function downloadText(name: string, text: string): void {
 }
 
 export class PartFrameElement extends HTMLElement {
-  static observedAttributes = ["src", "solidcraft", "baked", "preset", "params", "loading", "mode", "id"];
+  static observedAttributes = ["src", "solidcraft", "baked", "preset", "params", "loading", "mode", "chrome", "id"];
 
   private frame: SolidCraftFrame | undefined;
   private panel: PanelController | undefined;
@@ -187,6 +188,10 @@ export class PartFrameElement extends HTMLElement {
       this.fail(new HostError("INVALID_LOADING", `Unknown loading mode ${mode}`));
       return;
     }
+    if (!["full", "folded", "minimal"].includes(this.getAttribute("chrome") ?? "full")) {
+      this.fail(new HostError("INVALID_CHROME", `Unknown chrome mode ${this.getAttribute("chrome")}; use full, folded or minimal`));
+      return;
+    }
     if (mode === "eager") queueMicrotask(() => this.load());
     else if (mode === "interaction") {
       const placeholder = this.root.querySelector<HTMLElement>(".pf-placeholder")!;
@@ -229,6 +234,7 @@ export class PartFrameElement extends HTMLElement {
       allowOrigins: ["self"],
     });
     const opened = await this.frame.open();
+    await this.applyChrome();
     await this.refreshModel();
     if (initialRow) await this.activatePreset(initialRow);
     const values: Record<string, string> = {};
@@ -237,6 +243,9 @@ export class PartFrameElement extends HTMLElement {
       if (value !== null) values[parameter.name] = value;
     }
     if (Object.keys(values).length > 0) await this.setValues(values);
+    // The editor opens a design at its saved camera, which is not the part's:
+    // frame it once, after the preset and URL values have rebuilt it.
+    try { await this.frame.execute("view.fit", {}); } catch { /* cosmetic */ }
     this.root.querySelector<HTMLElement>(".pf-preview-slot")!.replaceChildren();
     this.root.querySelector<HTMLElement>(".pf-placeholder")!.hidden = true;
     try {
@@ -245,6 +254,24 @@ export class PartFrameElement extends HTMLElement {
     } catch { /* The open frame already proves the build is available. */ }
     this.status("Ready");
     this.emit("pf-ready", { ...opened, solidcraft: this.solidcraftVersion });
+  }
+
+  /**
+   * Give the view the space the modelling chrome was using. SolidCraft has no
+   * way to remove the ribbon — `?embed=editor` keeps it by design — but it can
+   * fold it to its 30 px tab row and hide the panels that sit over the view.
+   * Cosmetic only: a release that lacks a command still opens the design.
+   */
+  private async applyChrome(): Promise<void> {
+    const chrome = (this.getAttribute("chrome") ?? "full").toLowerCase();
+    if (!this.frame || chrome === "full") return;
+    try {
+      await this.frame.execute("view.ribbon_tabs_only", { on: true });
+      if (chrome !== "minimal") return;
+      for (const command of ["view.browser", "view.timeline", "view.navigation_bar"]) {
+        await this.frame.execute(command, { visible: false });
+      }
+    } catch { /* The view is still usable with the default chrome. */ }
   }
 
   private async refreshModel(): Promise<void> {

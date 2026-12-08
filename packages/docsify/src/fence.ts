@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /** Attributes a fence may set: the element's own, and nothing else. */
-const ATTRIBUTES = new Set(["src", "solidcraft", "baked", "preset", "params", "loading", "mode", "id"]);
+const ATTRIBUTES = new Set(["src", "solidcraft", "baked", "preset", "params", "loading", "mode", "chrome", "id"]);
 
 /** Fence info string, e.g. ```` ```part-frame ````. */
 const INFO = "part-frame";

@@ -52,7 +52,7 @@ dropdown: `3.4 mm`, `4.5 mm`, `5.5 mm`. A value outside that list is refused
 rather than rebuilt. `mode="view"` drops the panel and leaves the viewport:
 
 ```part-frame
-src=examples/parts/bracket/bracket.sc.json mode=view loading=interaction id=docs-bracket
+src=examples/parts/bracket/bracket.sc.json mode=view loading=interaction chrome=minimal id=docs-bracket
 ```
 
 ## Fence attributes
@@ -69,6 +69,7 @@ drops anything else.
 | `params` | Space-separated parameter names to show | all exposed parameters |
 | `loading` | `visible`, `eager`, `interaction` | `visible` |
 | `mode` | `configure`, `view` | `configure` |
+| `chrome` | `full`, `folded`, `minimal` | `full` |
 | `id` | Namespace for URL state | `part` |
 
 Quote values containing spaces (`preset="VESA 100"`, `params="length width"`);
@@ -86,6 +87,31 @@ element writes `#/docs/?docs-plate.row=Small&docs-plate.length=70%20mm`,
 keeping docsify's path in front of its own namespaced parameters. The `id`
 attribute is what namespaces them, so several configurators on one page never
 collide, and a shared or reloaded URL restores them all.
+
+## Giving the model the screen
+
+SolidCraft cannot remove its ribbon. `?embed=editor` keeps it on purpose (the
+release's own shell test is named *embed_editor_keeps_the_ribbon*), the launch
+parser accepts only `open` and `embed`, and no release to date has a
+`ribbon_hidden` preference or a `view.ribbon` command. The bracket above shows
+what is left to take: its `chrome="minimal"` folds the ribbon to its tab row —
+117 px becomes 31 px, and a tab click opens its panels over the view without
+moving anything below — then hides the Browser, the History bar and the
+navigation bar.
+
+````markdown
+```part-frame
+src=examples/parts/bracket/bracket.sc.json mode=view loading=interaction chrome=minimal
+```
+````
+
+`chrome="folded"` runs `view.ribbon_tabs_only`; `chrome="minimal"` also runs
+`view.browser`, `view.timeline` and `view.navigation_bar` with `visible: false`.
+Both run once the design is open, use only registered SolidCraft commands, and
+are cosmetic: a release without one of them still opens the part. For a page
+that must be pure viewing, SolidCraft's read-only embed (`?embed&open=<url>`)
+has no ribbon at all — only a 26 px header — but it is a different mode from the
+editing embed this element drives.
 
 ## Ordinary Markdown links
 
@@ -105,6 +131,7 @@ until a reader asks for it.
 - [Plate design](examples/parts/plate/plate.sc.json)
 - [Plate GLB](examples/parts/plate/out/default.glb)
 - [Small preset STEP](examples/parts/plate/out/presets/small.step)
+- [Small preset 3MF](examples/parts/plate/out/presets/small.3mf)
 - [Sheet SVG](examples/parts/plate/out/sheets/sheet-1.svg)
 - [Sheet PDF](examples/parts/plate/out/sheets/sheet-1.pdf)
 
