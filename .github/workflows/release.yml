@@ -55,8 +55,12 @@ jobs:
         run: |
           node examples/verify-parts.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
           node examples/verify-upstream.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
-      - name: Test the live documentation page
-        run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/docs.spec.ts --project=chromium
+      - name: Test documentation mounts
+        run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/docs.spec.ts --project=chromium --grep 'mounts fences'
+      - name: Test documentation preset and route state
+        run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/docs.spec.ts --project=chromium --grep 'opens its preset'
+      - name: Test documentation reload
+        run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/docs.spec.ts --project=chromium --grep 'restores configurator'
       - name: Test docsify fences and links
         run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/docsify.spec.ts --project=chromium
       - name: Test the element workflow
