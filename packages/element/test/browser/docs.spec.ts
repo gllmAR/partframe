@@ -33,7 +33,11 @@ test("the documentation mounts fences and upgrades links", async ({ page }) => {
   await expect(page.locator("figure[data-partframe-linked] > part-frame[mode='view']")).toHaveCount(1);
   await expect(page.locator("figure[data-partframe-linked] > model-viewer")).toHaveCount(1);
   await expect(page.locator("figure[data-partframe-linked] > object")).toHaveCount(2);
-  await expect(plate.locator("model-viewer[data-partframe-preview]")).toHaveCount(1, { timeout: 300_000 });
+});
+
+test("the documentation shows a hash-checked preview", async ({ page }) => {
+  await page.goto("/index.html#/docs/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("part-frame#docs-plate model-viewer[data-partframe-preview]")).toHaveCount(1, { timeout: 300_000 });
 });
 
 test("the documentation opens its preset and preserves the route in state", async ({ page }) => {
