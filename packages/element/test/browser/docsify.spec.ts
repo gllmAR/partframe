@@ -9,9 +9,9 @@ test("one classic script mounts fences and ordinary Markdown links", async ({ pa
   page.on("console", message => { if (message.type() === "error") console.error("docsify console:", message.text()); });
   await page.goto("/examples/site/docsify.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator("script[src='../../packages/docsify/dist/index.js']")).not.toHaveAttribute("type", "module");
-  await expect(page.locator("figure[data-partframe-linked]")).toHaveCount(6, { timeout: 60_000 });
-  await expect(page.locator("part-frame")).toHaveCount(4);
-  await expect(page.locator("part-frame[mode='view']")).toHaveCount(2);
+  await expect(page.locator("figure[data-partframe-linked]")).toHaveCount(7, { timeout: 60_000 });
+  await expect(page.locator("part-frame")).toHaveCount(5);
+  await expect(page.locator("part-frame[mode='view']")).toHaveCount(3);
   await expect(page.locator("figure > model-viewer")).toHaveCount(1);
   await expect(page.locator("figure > object")).toHaveCount(2);
 

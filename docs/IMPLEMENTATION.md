@@ -65,7 +65,11 @@ Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
   state fails the matrix.
 - Do not weaken assertions for WebGL/WebGPU differences; use the software
   renderer only as the CI graphics backend.
-- Add a valid baked GLB download test and a PDF/SVG drawing-link test.
+- Baked downloads are covered by `packages/element/test/browser/downloads.spec.ts`:
+  the caption of every upgraded link saves the file unchanged and the bytes are
+  checked (GLB `glTF`, STEP `ISO-10303-21;`, 3MF `PK`, binary STL triangle
+  table, SVG, PDF), with a fallback test that the design still downloads when
+  no web build is served.
 - Keep the current explicit upstream-error test for live exports. Replace it
   with a byte/download round trip only when #15274 is in the pinned release.
 

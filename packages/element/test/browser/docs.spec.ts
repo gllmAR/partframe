@@ -16,7 +16,7 @@ test("the documentation mounts fences and upgrades links", async ({ page }) => {
   await expect(page.locator("part-frame#docs-standoff")).toHaveAttribute("loading", "interaction");
   await expect(page.locator("part-frame#docs-bracket")).toHaveAttribute("mode", "view");
   await expect(page.locator("part-frame#docs-bracket")).toHaveAttribute("chrome", "minimal");
-  await expect(page.locator("part-frame")).toHaveCount(5);
+  await expect(page.locator("part-frame")).toHaveCount(6);
   expect(await page.evaluate(() => Boolean(customElements.get("part-frame")))).toBe(true);
   expect(await page.evaluate(() => (window as { $docsify?: { partframe?: unknown } }).$docsify?.partframe)).toBeUndefined();
   for (const id of ["docs-plate", "docs-standoff", "docs-bracket"]) {
@@ -31,10 +31,10 @@ test("the documentation upgrades ordinary Markdown links", async ({ page }) => {
   await page.goto("/index.html#/docs/", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".markdown-section h1")).toHaveText("Documentation", { timeout: 60_000 });
   const linked = page.locator("figure[data-partframe-linked]");
-  await expect(linked).toHaveCount(5);
+  await expect(linked).toHaveCount(6);
   expect(await page.locator("figure[data-partframe-linked] > part-frame").first().getAttribute("solidcraft")).toBeNull();
   await expect(page.locator("figure[data-partframe-linked] > part-frame[mode='configure']")).toHaveCount(1);
-  await expect(page.locator("figure[data-partframe-linked] > part-frame[mode='view']")).toHaveCount(1);
+  await expect(page.locator("figure[data-partframe-linked] > part-frame[mode='view']")).toHaveCount(2);
   await expect(page.locator("figure[data-partframe-linked] > model-viewer")).toHaveCount(1);
   await expect(page.locator("figure[data-partframe-linked] > object")).toHaveCount(2);
 });

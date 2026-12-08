@@ -10,7 +10,7 @@ src=../parts/plate/plate.sc.json preset="Small" params="length width bore_d" loa
 ```
 
 A fence carries exactly the attributes of `<part-frame>`: `src`,
-`src`, `solidcraft`, `baked`, `preset`, `params`, `loading`, `mode` and `id`.
+`solidcraft`, `baked`, `preset`, `params`, `loading`, `mode`, `chrome` and `id`.
 Values containing spaces keep their quotes (`preset="VESA 100"`); everything
 else can be bare. The defaults are the element's: the web build from the site's
 `partframe.web.json` (else `solidcraft/` beside the page), previews from the
@@ -22,6 +22,7 @@ design's own `out/`, `loading=visible`, `mode=configure`, `id=part`.
 - [Baked plate GLB](../parts/plate/out/default.glb)
 - [Baked Small STEP](../parts/plate/out/presets/small.step)
 - [Baked Small STL](../parts/plate/out/presets/small.stl)
+- [Baked Small 3MF](../parts/plate/out/presets/small.3mf)
 - [Plate drawing SVG](../parts/plate/out/sheets/sheet-1.svg)
 - [Plate drawing PDF](../parts/plate/out/sheets/sheet-1.pdf)
 
