@@ -38,11 +38,21 @@ function headers(): Record<string, string> {
 }
 
 async function checkedResponse(fetchImpl: Fetch, url: string): Promise<Response> {
-  const response = await fetchImpl(url, { headers: headers() });
-  if (!response.ok) {
-    throw new PartframeError(`Download failed (${response.status} ${response.statusText}): ${url}`);
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const response = await fetchImpl(url, { headers: headers(), signal: AbortSignal.timeout(60_000) });
+      const retryable = response.status === 408 || response.status === 425 || response.status === 429 || response.status >= 500;
+      if (response.ok) return response;
+      if (!retryable) throw new PartframeError(`Download failed (${response.status} ${response.statusText}): ${url}`);
+      lastError = new PartframeError(`Download failed (${response.status} ${response.statusText}): ${url}`);
+    } catch (error) {
+      if (error instanceof PartframeError) throw error;
+      lastError = error;
+    }
+    if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 250 * 2 ** attempt));
   }
-  return response;
+  throw new PartframeError(`Download failed after 4 attempts: ${url}`, 1, { cause: lastError });
 }
 
 export async function fetchRelease(fetchImpl: Fetch, options: { to?: string; channel: Channel }): Promise<Release> {

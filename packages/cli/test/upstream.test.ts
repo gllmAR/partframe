@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from "vitest";
-import { cliAssetName, parseChecksums, releaseVersion } from "../src/upstream.js";
+import { cliAssetName, fetchRelease, parseChecksums, releaseVersion } from "../src/upstream.js";
 
 describe("upstream release handling", () => {
   it("maps release assets to upstream's platform names", () => {
@@ -15,5 +15,17 @@ describe("upstream release handling", () => {
     expect(parseChecksums(`${"a".repeat(64)}  asset.zip\n`).get("asset.zip")).toBe("a".repeat(64));
     expect(() => releaseVersion({ tag_name: "v0.56.0", prerelease: false, assets: [] })).toThrow(/supported range/);
     expect(releaseVersion({ tag_name: "v0.58.0", prerelease: false, assets: [] })).toBe("0.58.0");
+  });
+
+  it("retries a throttled release request before succeeding", async () => {
+    let calls = 0;
+    const release = await fetchRelease(async () => {
+      calls++;
+      return calls < 3
+        ? new Response("throttled", { status: 429 })
+        : new Response(JSON.stringify({ tag_name: "v0.58.0", prerelease: false, assets: [] }), { status: 200 });
+    }, { channel: "stable" });
+    expect(release.tag_name).toBe("v0.58.0");
+    expect(calls).toBe(3);
   });
 });
