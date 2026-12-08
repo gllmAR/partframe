@@ -33,11 +33,12 @@ jobs:
           corepack prepare pnpm@10.33.0 --activate
           pnpm install --frozen-lockfile
           python -m pip install reuse==6.2.0 -e docsh
-      - name: Build and unit test
-        run: |
-          pnpm build
-          pnpm test
-          reuse lint
+      - name: Build packages
+        run: pnpm build
+      - name: Run unit tests
+        run: pnpm test
+      - name: Check REUSE compliance
+        run: reuse lint
       - name: Build native fixtures
         run: pnpm build:parts
       - name: Install browser runtimes
