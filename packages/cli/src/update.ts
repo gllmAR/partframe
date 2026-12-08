@@ -12,7 +12,7 @@ import { bakeProject, discoverParts } from "./bake.js";
 import { loadConfig, loadLock, projectRelative, resolveProjectPath, writeJson } from "./config.js";
 import { PartframeError } from "./errors.js";
 import type { smokeProject } from "./smoke.js";
-import { findFile, downloadVerified, fetchRelease, parseChecksums, releaseVersion, requiredAssets, sha256File } from "./upstream.js";
+import { findFile, downloadVerified, fetchRelease, lockHostMismatch, parseChecksums, releaseVersion, requiredAssets, sha256File } from "./upstream.js";
 import type { Fetch, Release } from "./upstream.js";
 import type { Channel, PartframeLock, ProjectConfig } from "./types.js";
 
@@ -96,14 +96,18 @@ export async function updateProject(options: UpdateOptions): Promise<PartframeLo
   const assets = requiredAssets(release, version);
   const currentCliAsset = assets.cli.name;
   const lockedCliExists = previous ? await exists(resolveProjectPath(cwd, previous.cli)) : false;
+  const platformMismatch = previous ? lockHostMismatch(previous) : undefined;
   if (options.check) {
-    log(previous?.solidcraft === version ? `SolidCraft ${version} is up to date` : `Update available: ${previous?.solidcraft ?? "none"} -> ${version}`);
+    if (previous?.solidcraft !== version) log(`Update available: ${previous?.solidcraft ?? "none"} -> ${version}`);
+    else if (platformMismatch) log(`SolidCraft ${version} is installed for another platform: ${platformMismatch}; run partframe update`);
+    else log(`SolidCraft ${version} is up to date`);
     return undefined;
   }
-  if (previous?.solidcraft === version && previous.channel === channel && lockedCliExists && previous.files.some(file => file.name === currentCliAsset)) {
+  if (previous?.solidcraft === version && previous.channel === channel && lockedCliExists && !platformMismatch && previous.files.some(file => file.name === currentCliAsset)) {
     log(`SolidCraft ${version} is already installed`);
     return previous;
   }
+  if (platformMismatch) log(`Reinstalling ${version} for this host: ${platformMismatch}`);
 
   const staging = await mkdtemp(path.join(cwd, ".partframe-staging-"));
   try {

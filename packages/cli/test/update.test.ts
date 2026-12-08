@@ -104,6 +104,45 @@ describe("update transactions", () => {
     expect(await readFile(path.join(cwd, "partframe.lock"), "utf8")).toContain("0.58.0");
   });
 
+  it("reinstalls the host CLI when the lock was written on another platform", async () => {
+    const foreign = process.platform === "win32" ? "linux-x86_64.tar.gz" : "windows-x64.zip";
+    const lockedCli = path.join(cwd, ".partframe/cli/0.58.0/solidcraft-cli");
+    await mkdir(path.dirname(lockedCli), { recursive: true });
+    await writeFile(lockedCli, "a CLI of another platform");
+    await writeFile(path.join(cwd, "partframe.lock"), JSON.stringify({
+      schema: "partframe.lock/1",
+      solidcraft: "0.58.0",
+      channel: "stable",
+      installed: "docs/solidcraft/0.58.0/",
+      cli: ".partframe/cli/0.58.0/solidcraft-cli",
+      files: [{ name: `solidcraft-cli-0.58.0-${foreign}`, sha256: "a".repeat(64) }],
+    }, null, 2));
+
+    const log: string[] = [];
+    const lock = await updateProject({ cwd, to: "0.58.0", fetch: fakeFetch(), log: message => log.push(message) });
+    expect(lock?.files.map(file => file.name)).toContain(cliAssetName("0.58.0"));
+    expect(lock?.files.map(file => file.name).some(name => name.includes(foreign))).toBe(false);
+    expect(log.join("\n")).toMatch(/Reinstalling 0\.58\.0 for this host/);
+    expect(mocks.bake).toHaveBeenCalled();
+    expect(mocks.smoke).toHaveBeenCalled();
+  });
+
+  it("explains a platform mismatch in --check instead of reporting up to date", async () => {
+    const foreign = process.platform === "win32" ? "linux-x86_64.tar.gz" : "windows-x64.zip";
+    await writeFile(path.join(cwd, "partframe.lock"), JSON.stringify({
+      schema: "partframe.lock/1",
+      solidcraft: "0.58.0",
+      channel: "stable",
+      installed: "docs/solidcraft/0.58.0/",
+      cli: ".partframe/cli/0.58.0/solidcraft-cli",
+      files: [{ name: `solidcraft-cli-0.58.0-${foreign}`, sha256: "a".repeat(64) }],
+    }, null, 2));
+    const log: string[] = [];
+    expect(await updateProject({ cwd, to: "0.58.0", check: true, fetch: fakeFetch(), log: message => log.push(message) })).toBeUndefined();
+    expect(log.join("\n")).toMatch(/installed for another platform/);
+    expect(log.join("\n")).not.toMatch(/up to date/);
+  });
+
   it("writes one page manifest per served root, with site-relative build and bake paths", async () => {
     await updateProject({ cwd, to: "0.58.0", fetch: fakeFetch() });
     const root = JSON.parse(await readFile(path.join(cwd, "partframe.web.json"), "utf8"));

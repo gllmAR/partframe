@@ -91,6 +91,35 @@ export function cliAssetName(version: string, platform = process.platform, arch 
   return `solidcraft-cli-${version}-${os}-${architecture}.${platform === "win32" || platform === "darwin" ? "zip" : "tar.gz"}`;
 }
 
+/** The platform token upstream puts in an archive name: `linux`, `macos`, `windows`. */
+export function assetPlatform(asset: string): string | undefined {
+  return /^solidcraft-cli-\S+?-(linux|macos|windows)-[^.]+(?:\.tar\.gz|\.zip)$/.exec(asset)?.[1];
+}
+
+/** The host's own token, as `cliAssetName` writes it. */
+export function hostPlatform(platform = process.platform): string {
+  return platform === "darwin" ? "macos" : platform === "win32" ? "windows" : platform;
+}
+
+/**
+ * The CLI archive a lock names, if it records one. A lock is written on the
+ * machine that ran the update, so a lock copied to another OS names an archive
+ * this host cannot run; `update` must install the host's own.
+ */
+export function lockedCliAsset(lock: { files: Array<{ name: string }> }): string | undefined {
+  return lock.files.map(file => file.name).find(name => name.startsWith("solidcraft-cli-"));
+}
+
+/** Why a lock cannot serve this host, or undefined when it can. */
+export function lockHostMismatch(lock: { files: Array<{ name: string }> }, platform = process.platform): string | undefined {
+  const asset = lockedCliAsset(lock);
+  if (!asset) return undefined;
+  const recorded = assetPlatform(asset);
+  const host = hostPlatform(platform);
+  if (!recorded || recorded === host) return undefined;
+  return `the lock records ${asset} (${recorded}), but this host is ${host}`;
+}
+
 export function requiredAssets(release: Release, version: string): { web: ReleaseAsset; cli: ReleaseAsset; sums: ReleaseAsset } {
   const assets = new Map(release.assets.map(asset => [asset.name, asset]));
   const webName = `solidcraft-web-${version}.zip`;

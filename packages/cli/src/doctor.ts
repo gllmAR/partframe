@@ -4,6 +4,7 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { WEB_MANIFEST_NAME, parseWebManifest } from "@partframe/host";
+import { lockHostMismatch } from "./upstream.js";
 import { discoverParts } from "./bake.js";
 import { loadConfig, loadLock, readJson, resolveProjectPath } from "./config.js";
 import { resolveCli, solidcraftVersion } from "./solidcraft.js";
@@ -55,13 +56,16 @@ export async function doctorProject(cwd: string): Promise<DoctorReport> {
       issues.push(`Cannot read ${path.relative(cwd, manifestFile) || WEB_MANIFEST_NAME}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
+  const platformMismatch = lockHostMismatch(lock);
+  if (platformMismatch) issues.push(`CLI platform drift: ${platformMismatch}; run partframe update`);
   try {
     const cli = await resolveCli(cwd);
     const version = await solidcraftVersion(cli);
     if (version !== lock.solidcraft) issues.push(`CLI is ${version}, lock names ${lock.solidcraft}`);
     else messages.push(`CLI ${version}: ${cli}`);
   } catch (error) {
-    issues.push(`Cannot run the locked CLI: ${error instanceof Error ? error.message : String(error)}`);
+    // A lock for another platform already says why the locked CLI is missing.
+    if (!platformMismatch) issues.push(`Cannot run the locked CLI: ${error instanceof Error ? error.message : String(error)}`);
   }
   for (const part of await discoverParts(cwd, config)) {
     const output = resolveProjectPath(cwd, path.resolve(path.dirname(part), config.bakedDir));

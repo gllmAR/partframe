@@ -90,7 +90,10 @@ npx partframe doctor
 
 Updates verify `SHA256SUMS.txt`, stage the web build and CLI, rebake, run a real
 editor-embed smoke test, then commit atomically. A checksum or smoke failure
-leaves the previous installation live.
+leaves the previous installation live. The lock records the CLI archive it was
+installed from, so a repository cloned on another OS (or in CI) reinstalls that
+release's host archive; `update --check` and `doctor` name the mismatch instead
+of pretending the lock is current.
 
 ## Development
 
