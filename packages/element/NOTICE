@@ -1,0 +1,10 @@
+SPDX-FileCopyrightText: 2026 partframe contributors
+SPDX-License-Identifier: BSD-3-Clause
+
+Third-party notices for @partframe/element
+
+The generated dist/index.js bundle contains @google/model-viewer and its
+dependencies. Their original copyright notices and SPDX identifiers are
+preserved in the bundle, including BSD-3-Clause, MIT, and Apache-2.0.
+The corresponding license texts are distributed in the repository's LICENSES
+directory. This NOTICE file must travel with the browser bundle and npm package.
