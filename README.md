@@ -115,6 +115,8 @@ verifier also checks and runs SolidCraft's own example scripts.
 
 ## Documentation and releases
 
+- [Roadmap](ROADMAP.md) — ordered workstreams, blockers, and acceptance criteria
+- [Agent guide](AGENTS.md) — architecture, contracts, testing, and contribution rules
 - [Documentation](docs/README.md) — live configurators, fence reference
 - [SDD and requirements](docs/SDD.md)
 - [Upstream spike results](docs/spikes.md)
