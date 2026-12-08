@@ -54,8 +54,12 @@ jobs:
         run: |
           node examples/verify-parts.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
           node examples/verify-upstream.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
-      - name: Run Chromium browser tests
-        run: xvfb-run -a pnpm --filter @partframe/element exec playwright test --project=chromium
+      - name: Test the live documentation page
+        run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/docs.spec.ts --project=chromium
+      - name: Test docsify fences and links
+        run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/docsify.spec.ts --project=chromium
+      - name: Test the element workflow
+        run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/element.spec.ts --project=chromium
         env:
           SOLIDCRAFT_CLI: ${{ github.workspace }}/.partframe/cli/0.58.0/solidcraft-cli
       - name: Run Firefox browser tests
