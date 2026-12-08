@@ -23,5 +23,11 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Tangency Labs and SolidCraft contributors"
 SPDX-License-Identifier = "MIT OR Apache-2.0"
 
+[[annotations]]
+path = ["examples/site/vendor/docsify/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Docsify contributors"
+SPDX-License-Identifier = "MIT"
+
 # BEGIN GENERATED UPSTREAM ANNOTATIONS
 # END GENERATED UPSTREAM ANNOTATIONS
