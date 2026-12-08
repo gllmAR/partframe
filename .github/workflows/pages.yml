@@ -29,13 +29,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Install dependencies
+      - name: Install system packages
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends unzip
+      - name: Install Node dependencies and Chromium
         run: |
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends unzip
           corepack enable && corepack prepare pnpm@10.33.0 --activate
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
-          python -m pip install -e docsh
+      - name: Install docsh
+        run: python -m pip install -e docsh
       - name: Build packages
         run: pnpm build
       - name: Install verified SolidCraft
@@ -47,7 +49,7 @@ jobs:
       - name: Assemble static allow-list
         run: |
           mkdir -p /tmp/partframe-site/packages/element /tmp/partframe-site/packages/docsify
-          cp -a index.html README.md _sidebar.md _navbar.md theme.css sitemap.xml docs examples favicon medias LICENSE LICENSES /tmp/partframe-site/
+          cp -a index.html README.md _sidebar.md _navbar.md theme.css sitemap.xml partframe.web.json docs examples favicon medias LICENSE LICENSES /tmp/partframe-site/
           cp -a packages/element/dist packages/element/README.md /tmp/partframe-site/packages/element/
           cp -a packages/docsify/dist packages/docsify/README.md /tmp/partframe-site/packages/docsify/
       - uses: actions/upload-pages-artifact@v3

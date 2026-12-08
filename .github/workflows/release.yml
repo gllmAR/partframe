@@ -25,14 +25,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Install system and package dependencies
+      - name: Install system packages
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends unzip xauth
+      - name: Install Node dependencies
+        run: |
           corepack enable
           corepack prepare pnpm@10.33.0 --activate
           pnpm install --frozen-lockfile
-          python -m pip install reuse==6.2.0 -e docsh
+      - name: Install Python and docsh dependencies
+        run: python -m pip install reuse==6.2.0 -e docsh
       - name: Build packages
         run: pnpm build
       - name: Run unit tests
