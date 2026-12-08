@@ -45,6 +45,8 @@ jobs:
         run: reuse lint
       - name: Install browser runtimes
         run: pnpm exec playwright install --with-deps chromium firefox
+        env:
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: 120000
       - name: Install verified SolidCraft
         run: node packages/cli/dist/cli.js update --to 0.58.0
       - name: Check installation and baked drift
