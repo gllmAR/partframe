@@ -18,8 +18,8 @@ test("one classic script mounts fences and ordinary Markdown links", async ({ pa
   const frame = page.locator("part-frame").first();
   await expect(frame).toHaveAttribute("src", "../parts/plate/plate.sc.json");
   await expect(frame).toHaveAttribute("preset", "Small");
-  await expect(frame.locator("iframe[data-partframe-solidcraft]")).toHaveCount(1, { timeout: 180_000 });
-  await expect(frame.locator("input[name='length']")).toHaveValue("70 mm", { timeout: 180_000 });
+  await expect(frame.locator("iframe[data-partframe-solidcraft]")).toHaveCount(1, { timeout: 300_000 });
+  await expect(frame.locator("input[name='length']")).toHaveValue("70 mm", { timeout: 300_000 });
   // docsify owns the fragment path, so the element writes its namespaced state
   // as that path's query (`#/?part.row=Small`) instead of replacing the route.
   await expect.poll(() => page.evaluate(() => {

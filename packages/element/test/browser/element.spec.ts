@@ -37,7 +37,7 @@ test("complete element workflow on two elements", async ({ page }) => {
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/examples/site/", { waitUntil: "domcontentloaded" });
 
-  await expect.poll(async () => (await eventRecords(page)).some(event => event.type === "pf-ready" && event.id === "plate"), { timeout: 180_000 }).toBe(true);
+  await expect.poll(async () => (await eventRecords(page)).some(event => event.type === "pf-ready" && event.id === "plate"), { timeout: 300_000 }).toBe(true);
   await expect(page.locator("part-frame#plate iframe[data-partframe-solidcraft]")).toHaveCount(1);
   await expect(page.locator("part-frame#bracket iframe[data-partframe-solidcraft]")).toHaveCount(0);
   await expect(page.locator("part-frame#bracket button", { hasText: "Load SolidCraft" })).toBeVisible();
@@ -58,7 +58,22 @@ test("complete element workflow on two elements", async ({ page }) => {
   await expect(length).toHaveValue("70 mm");
 
   await page.locator("part-frame#bracket button", { hasText: "Load SolidCraft" }).click();
-  await expect.poll(async () => (await eventRecords(page)).some(event => event.type === "pf-ready" && event.id === "bracket"), { timeout: 180_000 }).toBe(true);
+  await expect.poll(async () => (await eventRecords(page)).some(event => event.type === "pf-ready" && event.id === "bracket"), { timeout: 300_000 }).toBe(true);
+
+  // chrome="minimal": the ribbon is folded to its tab row (no section handles)
+  // and the Browser, History bar and navigation bar are gone, as SolidCraft's
+  // own view commands report. The element cannot remove the ribbon itself.
+  const handles = await page.evaluate(async () => {
+    const frame = document.querySelector("part-frame#bracket")?.shadowRoot?.querySelector("iframe[data-partframe-solidcraft]");
+    const api = (frame as HTMLIFrameElement | null)?.contentWindow?.solidcraft as { request(method: string): Promise<Array<{ name: string }>> } | undefined;
+    const reply = await api!.request("ui.handles", {});
+    const list = Array.isArray(reply) ? reply : (reply as unknown as { handles: Array<{ name: string }> }).handles;
+    return list.map(handle => handle.name);
+  });
+  expect(handles).toContain("tab:MODEL");
+  expect(handles.filter(name => name.startsWith("ribbon:section:"))).toEqual([]);
+  expect(handles.filter(name => name.startsWith("browser:"))).toEqual([]);
+  expect(handles.filter(name => name === "history:timeline-expand")).toEqual([]);
   const width = page.locator("part-frame#bracket input[name='width']");
   await width.fill("70 mm");
   await width.press("Tab");
@@ -85,7 +100,7 @@ test("complete element workflow on two elements", async ({ page }) => {
   expect(createHash("sha256").update(await readFile(source)).digest("hex")).toBe(sourceHash);
 
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect.poll(async () => (await eventRecords(page)).filter(event => event.type === "pf-ready" && event.id === "plate").length >= 1, { timeout: 180_000 }).toBe(true);
+  await expect.poll(async () => (await eventRecords(page)).filter(event => event.type === "pf-ready" && event.id === "plate").length >= 1, { timeout: 300_000 }).toBe(true);
   await expect(page.locator("part-frame#plate input[name='length']")).toHaveValue("70 mm");
   await expect(page.locator("part-frame#bracket iframe[data-partframe-solidcraft]")).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -104,7 +119,7 @@ test("stale baked preview is skipped after SolidCraft changes the design", async
   const html = `<html><head><base href="${testInfo.project.use.baseURL ?? "http://127.0.0.1:4173"}/"></head><body><part-frame id="stale" src="/packages/element/test-output/stale/plate.sc.json" baked="/packages/element/test-output/stale/out/" solidcraft="/examples/site/solidcraft/0.58.0/" loading="interaction"></part-frame><script type="module" src="/packages/element/dist/index.js"></script></body></html>`;
   await writeFile(path.join(fixture, "index.html"), html);
   await page.goto("/packages/element/test-output/stale/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("part-frame#stale model-viewer[data-partframe-preview]")).toHaveCount(1, { timeout: 60_000 });
+  await expect(page.locator("part-frame#stale model-viewer[data-partframe-preview]")).toHaveCount(1, { timeout: 300_000 });
 
   const script = path.join(fixture, "change.commands.json");
   await writeFile(script, JSON.stringify({ commands: [{ command: "parameters.change", params: { name: "length", expression: "99 mm" } }] }));

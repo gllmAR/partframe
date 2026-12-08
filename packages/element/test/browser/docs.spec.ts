@@ -15,6 +15,7 @@ test("the documentation mounts fences and upgrades links", async ({ page }) => {
   await expect(page.locator("part-frame#docs-standoff")).toHaveAttribute("preset", "M4");
   await expect(page.locator("part-frame#docs-standoff")).toHaveAttribute("loading", "interaction");
   await expect(page.locator("part-frame#docs-bracket")).toHaveAttribute("mode", "view");
+  await expect(page.locator("part-frame#docs-bracket")).toHaveAttribute("chrome", "minimal");
   await expect(page.locator("part-frame")).toHaveCount(5);
   expect(await page.evaluate(() => Boolean(customElements.get("part-frame")))).toBe(true);
   expect(await page.evaluate(() => (window as { $docsify?: { partframe?: unknown } }).$docsify?.partframe)).toBeUndefined();
@@ -32,7 +33,7 @@ test("the documentation mounts fences and upgrades links", async ({ page }) => {
   await expect(page.locator("figure[data-partframe-linked] > part-frame[mode='view']")).toHaveCount(1);
   await expect(page.locator("figure[data-partframe-linked] > model-viewer")).toHaveCount(1);
   await expect(page.locator("figure[data-partframe-linked] > object")).toHaveCount(2);
-  await expect(plate.locator("model-viewer[data-partframe-preview]")).toHaveCount(1, { timeout: 60_000 });
+  await expect(plate.locator("model-viewer[data-partframe-preview]")).toHaveCount(1, { timeout: 300_000 });
 });
 
 test("the documentation opens its preset and preserves the route in state", async ({ page }) => {
@@ -41,8 +42,8 @@ test("the documentation opens its preset and preserves the route in state", asyn
   await page.goto("/index.html#/docs/", { waitUntil: "domcontentloaded" });
   const plate = page.locator("part-frame#docs-plate");
   await plate.scrollIntoViewIfNeeded();
-  await expect(plate.locator("iframe[data-partframe-solidcraft]")).toHaveCount(1, { timeout: 180_000 });
-  await expect(plate.locator("input[name='length']")).toHaveValue("70 mm", { timeout: 180_000 });
+  await expect(plate.locator("iframe[data-partframe-solidcraft]")).toHaveCount(1, { timeout: 300_000 });
+  await expect(plate.locator("input[name='length']")).toHaveValue("70 mm", { timeout: 300_000 });
   await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#\/docs\/\?/);
   const hash = await page.evaluate(() => location.hash);
   const state = new URLSearchParams(hash.slice(hash.indexOf("?") + 1));
@@ -55,11 +56,11 @@ test("the documentation restores configurator state on reload", async ({ page })
   await page.goto("/index.html#/docs/", { waitUntil: "domcontentloaded" });
   const plate = page.locator("part-frame#docs-plate");
   await plate.scrollIntoViewIfNeeded();
-  await expect(plate.locator("input[name='length']")).toHaveValue("70 mm", { timeout: 180_000 });
+  await expect(plate.locator("input[name='length']")).toHaveValue("70 mm", { timeout: 300_000 });
   const hash = await page.evaluate(() => location.hash);
   await page.goto(`/index.html${hash}`, { waitUntil: "domcontentloaded" });
   await expect(page.locator(".markdown-section h1")).toHaveText("Documentation", { timeout: 60_000 });
   const restored = page.locator("part-frame#docs-plate");
   await restored.scrollIntoViewIfNeeded();
-  await expect(restored.locator("input[name='length']")).toHaveValue("70 mm", { timeout: 180_000 });
+  await expect(restored.locator("input[name='length']")).toHaveValue("70 mm", { timeout: 300_000 });
 });

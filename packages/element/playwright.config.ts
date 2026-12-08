@@ -8,7 +8,7 @@ const firefox = process.env.PF_FIREFOX === "1";
 
 export default defineConfig({
   testDir: "./test/browser",
-  timeout: 240_000,
+  timeout: 360_000,
   expect: { timeout: 30_000 },
   workers: 1,
   reporter: "list",

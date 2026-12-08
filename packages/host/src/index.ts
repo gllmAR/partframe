@@ -47,7 +47,7 @@ export class HostError extends Error {
 }
 
 const DEFAULT_MAX_BYTES = 16 * 1024 * 1024;
-const DEFAULT_TIMEOUT = 180_000;
+const DEFAULT_TIMEOUT = 300_000;
 
 function resolved(url: string): URL {
   return new URL(url, document.baseURI);
