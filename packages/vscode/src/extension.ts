@@ -7,6 +7,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import { editorDocument } from "./document.js";
 import { ensureSolidcraft } from "./upstream.js";
 import type { InstalledSolidcraft } from "./upstream.js";
 
@@ -46,12 +47,18 @@ async function execute(command, params) {
   }
   return await app().execute(command, params);
 }
+// SolidCraft names a design after its file without the format suffixes, so
+// "plate.sc.json", "plate.sc" and "plate" are the same design here.
+function sameDesign(a, b) {
+  const base = value => String(value).replace(/(\.sc)?(\.json)?$/, '');
+  return base(a) === base(b);
+}
 async function ready() {
   const started = Date.now();
   while (Date.now() - started < 180000) {
     try {
       const exported = await app().request('document.export');
-      if (exported.name === ${JSON.stringify(expectedName)}) {
+      if (sameDesign(exported.name, ${JSON.stringify(expectedName)})) {
         host.postMessage({type: 'ready', name: exported.name, revision: exported.revision});
         return;
       }
@@ -108,12 +115,13 @@ async function render(context: vscode.ExtensionContext, editor: ActiveEditor): P
     "manifest-src 'none'",
   ].join("; ");
   const expectedName = path.basename(document.uri.fsPath).replace(/\.sc$/, "");
-  const bootstrap = `<base href="${base}/"><meta http-equiv="Content-Security-Policy" content="${csp}"><script>const u=new URL(location.href);u.searchParams.set('embed','editor');u.searchParams.set('open',${JSON.stringify(design)});history.replaceState(null,'',u);</script>`;
-  const upstream = await readFile(upstreamIndex, "utf8");
-  panel.webview.html = upstream
-    .replace('<meta charset="utf-8">', `<meta charset="utf-8">${bootstrap}`)
-    .replace('<link rel="manifest" href="manifest.webmanifest">', "")
-    .replace("</body>", `${script(design, expectedName)}</body>`);
+  panel.webview.html = editorDocument({
+    upstream: await readFile(upstreamIndex, "utf8"),
+    base: `${base}/`,
+    design,
+    contentSecurityPolicy: csp,
+    script: script(design, expectedName),
+  });
 }
 
 async function commit(editor: ActiveEditor, message: Record<string, unknown>): Promise<void> {

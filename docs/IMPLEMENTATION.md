@@ -19,7 +19,8 @@ sources and distribution.
 | Panel/element | Parameters, choices/ranges, text, switches, readouts, coalesced edits, URL state, Commit |
 | R10 | A SolidCraft-written source change hides the previously valid GLB preview |
 | docsify | One classic script include mounts a fence and six ordinary Markdown links (design, GLB, STEP, STL, SVG, PDF); the documentation site itself (`docs/README.md`) runs three configurators and five upgraded links, and keeps docsify's route in front of the element's URL state (`#/docs/?docs-plate.row=Small`); no per-site configuration — `partframe update` writes `partframe.web.json`, read by the element, the plugin, `doctor` and the pages |
-| VSCodium | Native `.sc.json` open/edit/no-write-before-Commit/Commit/CLI round trip in installed VSCodium |
+| VSCodium | Native `.sc.json` and ZIP-container `.sc` open/edit/no-write-before-Commit/Commit/CLI round trip in installed VSCodium 1.143: the container Commit converts through the pinned CLI, stays a container, and the CLI reads the committed value and rebuilds |
+| Editor document | `editorDocument()` is pure and unit-tested: upstream `index.html` plus `<base>`/CSP/`?embed=editor&open=` bootstrap, no baked preview, no `part-frame`, upstream manifest link removed |
 | Cross-platform lock | `update` reinstalls the host CLI when the lock names another OS's archive (even with the locked path present), `--check` says so, `doctor` reports `CLI platform drift`; Vitest covers both |
 | CI units | TypeScript builds, Vitest, REUSE lint |
 
@@ -76,9 +77,18 @@ Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
 
 ### C. Finish VSCodium native formats
 
-- Duplicate the native integration fixture as a ZIP-container `.sc`, then test:
-  open → parameter edit → hash unchanged → Commit → CLI conversion → eval.
-- Test external save refresh, with no baked preview at any point.
+- ~~Duplicate the native integration fixture as a ZIP-container `.sc`~~ — done:
+  `packages/vscode/test/integration.mjs` runs the native and the container
+  scenario in turn and checks open → edit → hash unchanged → Commit → CLI
+  conversion → `parameters.list`/`eval`, with the container still a ZIP.
+- External save refresh: **open**. Attempted and reproduced as broken today: a
+  design rewritten by `solidcraft-cli run --save` while the editor holds it did
+  not reload the webview within 120 s, with the editor's plain `onDidChange`
+  watcher. Adding `onDidCreate`/`onDidDelete` plus a boot gate (atomic-save
+  shape) could not be verified because the VSCodium harness stops reaching
+  `pf-ready` whenever the test grows diagnostic instrumentation — two green
+  runs, three timeouts, no citable result. The check stays here until it passes
+  without instrumentation; do not claim refresh works.
 - Test `partframe.update` against a local fake release server, including a bad
   checksum, and verify the previous global-storage installation stays live.
 - Package with `vsce package --no-dependencies`; install the VSIX into a clean
