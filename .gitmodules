@@ -1,0 +1,3 @@
+[submodule "docsh"]
+	path = docsh
+	url = https://codeberg.org/gllm/docsh.git
