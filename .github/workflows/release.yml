@@ -50,8 +50,12 @@ jobs:
         run: |
           node examples/verify-parts.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
           node examples/verify-upstream.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
-      - name: Run browser matrix
-        run: xvfb-run -a env PF_FIREFOX=1 pnpm test:browser
+      - name: Run Chromium browser tests
+        run: xvfb-run -a pnpm --filter @partframe/element exec playwright test --project=chromium
+        env:
+          SOLIDCRAFT_CLI: ${{ github.workspace }}/.partframe/cli/0.58.0/solidcraft-cli
+      - name: Run Firefox browser tests
+        run: xvfb-run -a env PF_FIREFOX=1 pnpm --filter @partframe/element exec playwright test --project=firefox
         env:
           SOLIDCRAFT_CLI: ${{ github.workspace }}/.partframe/cli/0.58.0/solidcraft-cli
       - name: Install VSCodium
