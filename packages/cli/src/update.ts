@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 partframe contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { mkdtemp, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -34,7 +34,11 @@ const exec = promisify(execFile);
 
 async function unpack(archive: string, destination: string): Promise<void> {
   await mkdir(destination, { recursive: true });
-  if (archive.endsWith(".zip")) {
+  const header = Buffer.alloc(4);
+  const file = await open(archive, "r");
+  try { await file.read(header, 0, 4, 0); } finally { await file.close(); }
+  const isZip = header[0] === 0x50 && header[1] === 0x4b && header[2] === 0x03 && header[3] === 0x04;
+  if (isZip) {
     if (process.platform === "win32") {
       await exec("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "Expand-Archive", "-LiteralPath", archive, "-DestinationPath", destination, "-Force"]);
     } else {

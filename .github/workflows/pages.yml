@@ -38,10 +38,10 @@ jobs:
           python -m pip install -e docsh
       - name: Build packages
         run: pnpm build
-      - name: Build native fixtures
-        run: pnpm build:parts
       - name: Install verified SolidCraft
         run: node packages/cli/dist/cli.js update --to 0.58.0
+      - name: Rebuild recipes with the installed CLI
+        run: pnpm build:parts
       - name: Generate docsh links
         run: ./docsh/docsh.sh run
       - name: Assemble static allow-list
