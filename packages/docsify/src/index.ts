@@ -2,24 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import "@partframe/element";
+import { substituteFences } from "./fence.js";
 import { installLinkStyles, mountMarkdownLinks } from "./links.js";
 import type { PartframeLinkOptions } from "./links.js";
 
-const ATTRIBUTES = new Set(["src", "solidcraft", "baked", "preset", "params", "loading", "mode", "id"]);
-
 function escape(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-export function renderFence(source: string): string {
-  const attributes: string[] = [];
-  for (const match of source.matchAll(/([a-zA-Z][\w-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+))/g)) {
-    const name = match[1];
-    const value = match[2] ?? match[3] ?? match[4];
-    if (name && ATTRIBUTES.has(name) && value !== undefined) attributes.push(`${name}="${escape(value)}"`);
-  }
-  if (!attributes.some(attribute => attribute.startsWith("src="))) throw new Error("part-frame fence requires src");
-  return `<part-frame ${attributes.join(" ")}></part-frame>`;
 }
 
 interface DocsifyHook {
@@ -41,7 +29,7 @@ function preserveMarkdownLinks(markdown: string): string {
 
 /** Mount the same element as hand-written HTML; fence attributes are allow-listed. */
 export function docsifyPartframe(hook: DocsifyHook): void {
-  hook.beforeEach(markdown => preserveMarkdownLinks(markdown.replace(/^```part-frame\s*\n([\s\S]*?)^```\s*$/gm, (_fence, source: string) => renderFence(source))));
+  hook.beforeEach(markdown => preserveMarkdownLinks(substituteFences(markdown)));
   hook.doneEach(() => {
     installLinkStyles();
     mountMarkdownLinks(document, docsify?.partframe);
@@ -57,4 +45,5 @@ if (docsify) {
 
 export { mountMarkdownLinks } from "./links.js";
 export type { PartframeLinkOptions } from "./links.js";
+export { renderFence, substituteFences } from "./fence.js";
 export default docsifyPartframe;

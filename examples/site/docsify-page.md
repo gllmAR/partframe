@@ -6,14 +6,15 @@ stays in the URL fragment, so this page and `index.html` can be open side by
 side without sharing state.
 
 ```part-frame
-src=../parts/plate/plate.sc.json solidcraft=../site/solidcraft/0.58.0/ baked=../parts/plate/out/ preset="Small" params="length width bore_d" loading=visible
+src=../parts/plate/plate.sc.json preset="Small" params="length width bore_d" loading=visible
 ```
 
 A fence carries exactly the attributes of `<part-frame>`: `src`,
-`solidcraft`, `baked`, `preset`, `params`, `loading`, `mode` and `id`. Values
-containing spaces keep their quotes (`preset="VESA 100"`); everything else can
-be bare. Per element and per fence the defaults are the same as the element's:
-`solidcraft=/solidcraft/`, `loading=visible`, `mode=configure`, `id=part`.
+`src`, `solidcraft`, `baked`, `preset`, `params`, `loading`, `mode` and `id`.
+Values containing spaces keep their quotes (`preset="VESA 100"`); everything
+else can be bare. The defaults are the element's: the web build from the site's
+`partframe.web.json` (else `solidcraft/` beside the page), previews from the
+design's own `out/`, `loading=visible`, `mode=configure`, `id=part`.
 
 ## Ordinary Markdown links
 
@@ -23,6 +24,11 @@ be bare. Per element and per fence the defaults are the same as the element's:
 - [Baked Small STL](../parts/plate/out/presets/small.stl)
 - [Plate drawing SVG](../parts/plate/out/sheets/sheet-1.svg)
 - [Plate drawing PDF](../parts/plate/out/sheets/sheet-1.pdf)
+
+`solidcraft` and `baked` are left out on purpose: the element reads the build
+from the site's `partframe.web.json` and the previews from the design's own
+`out/`. Falling back needs no configuration either (`solidcraft/` beside the
+page).
 
 This page is what the WP8 browser test loads: it asserts that the fence mounts
 one element per code block, that the element ends up holding the same design as

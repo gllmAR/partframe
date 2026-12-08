@@ -65,7 +65,9 @@ export function mountMarkdownLinks(root: ParentNode, options: PartframeLinkOptio
     } else if (DESIGN.has(kind) || DRAWING.has(kind) || MODEL.has(kind)) {
       const frame = document.createElement("part-frame");
       frame.setAttribute("src", url.href);
-      frame.setAttribute("solidcraft", options.solidcraft ?? "/solidcraft/");
+      // Left unset, the element finds the site's installed build and the
+      // design's own baked folder, exactly as a fence does.
+      if (options.solidcraft) frame.setAttribute("solidcraft", options.solidcraft);
       frame.setAttribute("loading", options.loading ?? "interaction");
       frame.setAttribute("mode", DESIGN.has(kind) ? "configure" : "view");
       const baked = options.baked?.(href);

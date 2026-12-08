@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 partframe contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { DEFAULT_BAKED_DIR, DEFAULT_SOLIDCRAFT_DIR } from "@partframe/host";
+
 export type Channel = "stable" | "edge";
 
 export interface ProjectConfig {
@@ -65,11 +67,13 @@ export interface PartManifest {
   }>;
 }
 
+// Defaults come from the site contract every host reads, so the CLI cannot
+// install the web build somewhere the element does not look for it.
 export const DEFAULT_CONFIG: ProjectConfig = {
   parts: ["parts/**/*.sc.json"],
   webRoot: "docs/",
-  solidcraftDir: "docs/solidcraft/",
-  bakedDir: "out/",
+  solidcraftDir: `docs/${DEFAULT_SOLIDCRAFT_DIR}`,
+  bakedDir: DEFAULT_BAKED_DIR,
   channel: "stable",
   allowOrigins: ["self"],
 };

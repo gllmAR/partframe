@@ -17,8 +17,10 @@ R6, R10); nothing here is built or bundled by partframe.
 | `#plate` | `../parts/plate/plate.sc.json` | `Large` | `length width thickness bore_d` | `eager` |
 | `#bracket` | `../parts/bracket/bracket.sc.json` | `Gusseted` | `width arm` | `interaction` |
 
-Both point at `./solidcraft/0.58.0/` and at the baked folder beside each design
-(`../parts/<part>/out/`). The plate carries its drawing inside the design; the
+Neither declares a web build or a baked folder: `partframe update` writes
+`partframe.web.json` beside the site, and the element resolves
+`solidcraft/0.58.0/` and each design's `out/` from it. The plate carries its
+drawing inside the design; the
 bracket's is a linked `bracket.scdwg`, which is why the bracket element also
 proves that a `.scdwg` sibling is hashed into the baked manifest. The docsify
 page also exercises ordinary Markdown links to native designs, GLB, STEP, STL,
@@ -34,19 +36,21 @@ step, and the pages say so in the event log when one is missing.
    `../../packages/docsify/dist/index.js`.
 2. **Build the parts** — `node examples/parts/build.mjs`. Without a design the
    element has nothing to open.
-3. **Install a self-hosted SolidCraft web build at `./solidcraft/`** — the
+3. **Run `node packages/cli/dist/cli.js update --to 0.58.0`** — it verifies,
+   installs and bakes, and writes the two `partframe.web.json` records (project
+   root and `examples/site/`) that tell every page where the web build is. The
    editor embed only works same-origin, so the unmodified
    `solidcraft-web-<version>.zip` is unpacked into the site, never fetched from
-   a CDN. `partframe update` does this (WP3); by hand it is:
+   a CDN. By hand, without the manifest and the bake:
 
    ```sh
    mkdir -p examples/site/solidcraft
    unzip solidcraft-web-0.58.0.zip -d examples/site/solidcraft/0.58.0
    ```
 
-Baked previews and downloads come from `partframe bake` (WP4), which writes
-`out/` beside each design. Without them the element still works: it shows a
-neutral placeholder while SolidCraft boots instead of a hash-checked preview.
+Baked previews and downloads come from the bake step, which writes `out/` beside
+each design. Without them the element still works: it shows a neutral
+placeholder while SolidCraft boots instead of a hash-checked preview.
 
 ## Serve it
 

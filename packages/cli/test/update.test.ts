@@ -76,6 +76,8 @@ describe("update transactions", () => {
     expect(await readFile(path.join(cwd, "docs/solidcraft/0.57.0/marker"), "utf8")).toBe("old web");
     expect(await readFile(path.join(cwd, "parts/out/marker"), "utf8")).toBe("old bake");
     expect(await exists(path.join(cwd, "docs/solidcraft/0.58.0"))).toBe(false);
+    expect(await exists(path.join(cwd, "partframe.web.json"))).toBe(false);
+    expect(await exists(path.join(cwd, "docs/partframe.web.json"))).toBe(false);
   }
 
   it("leaves the site unchanged after a checksum mismatch", async () => {
@@ -100,5 +102,13 @@ describe("update transactions", () => {
     expect(await exists(path.join(cwd, "parts/out/manifest.json"))).toBe(true);
     expect(await readFile(path.join(cwd, "LICENSES/MIT.txt"), "utf8")).toBe("MIT");
     expect(await readFile(path.join(cwd, "partframe.lock"), "utf8")).toContain("0.58.0");
+  });
+
+  it("writes one page manifest per served root, with site-relative build and bake paths", async () => {
+    await updateProject({ cwd, to: "0.58.0", fetch: fakeFetch() });
+    const root = JSON.parse(await readFile(path.join(cwd, "partframe.web.json"), "utf8"));
+    expect(root).toEqual({ schema: "partframe.web/1", solidcraft: "0.58.0", base: "docs/solidcraft/0.58.0/", baked: "out/" });
+    const webRoot = JSON.parse(await readFile(path.join(cwd, "docs/partframe.web.json"), "utf8"));
+    expect(webRoot).toEqual({ schema: "partframe.web/1", solidcraft: "0.58.0", base: "solidcraft/0.58.0/", baked: "out/" });
   });
 });

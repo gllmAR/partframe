@@ -18,7 +18,7 @@ sources and distribution.
 | Host | Same-origin open, origin allow-list, byte cap, command registry, export/save acknowledgement |
 | Panel/element | Parameters, choices/ranges, text, switches, readouts, coalesced edits, URL state, Commit |
 | R10 | A SolidCraft-written source change hides the previously valid GLB preview |
-| docsify | One classic script include mounts a fence and six ordinary Markdown links (design, GLB, STEP, STL, SVG, PDF) |
+| docsify | One classic script include mounts a fence and six ordinary Markdown links (design, GLB, STEP, STL, SVG, PDF); the documentation site itself (`docs/README.md`) runs three configurators and five upgraded links, and keeps docsify's route in front of the element's URL state (`#/docs/?docs-plate.row=Small`); no per-site configuration — `partframe update` writes `partframe.web.json`, read by the element, the plugin, `doctor` and the pages |
 | VSCodium | Native `.sc.json` open/edit/no-write-before-Commit/Commit/CLI round trip in installed VSCodium |
 | CI units | TypeScript builds, Vitest, REUSE lint |
 
@@ -60,6 +60,9 @@ Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
 ### B. Complete browser matrix
 
 - Run all current Playwright tests with `PF_FIREFOX=1` in addition to Chromium.
+- Keep `docs.spec.ts` green: it tests the shipped documentation page, not a
+  fixture, so a docs edit that breaks a fence, a link or the route-query URL
+  state fails the matrix.
 - Do not weaken assertions for WebGL/WebGPU differences; use the software
   renderer only as the CI graphics backend.
 - Add a valid baked GLB download test and a PDF/SVG drawing-link test.

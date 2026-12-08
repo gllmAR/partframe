@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import "@google/model-viewer";
+import { DEFAULT_BAKED_DIR, DEFAULT_SOLIDCRAFT_DIR, WEB_MANIFEST_NAME, parseWebManifest } from "@partframe/host";
 import { HostError, mountFrame } from "@partframe/host";
-import type { SolidCraftFrame } from "@partframe/host";
+import type { SolidCraftFrame, WebManifest } from "@partframe/host";
 import { buildPanelModel, mountPanel, narrowPanelModel } from "@partframe/panel";
 import type { PanelController, PanelModel } from "@partframe/panel";
 
@@ -16,6 +17,23 @@ interface Manifest {
 }
 
 interface ChangeDetail { values: Record<string, string>; row: string | null; modified: boolean }
+
+// One site manifest per page: `partframe update` writes it beside the pages it
+// serves, so a fence or a link only needs its design. A page without one is
+// still usable: `solidcraft/` and the design's `out/` are the defaults.
+let webManifest: Promise<WebManifest | undefined> | undefined;
+function siteManifest(): Promise<WebManifest | undefined> {
+  webManifest ??= (async () => {
+    try {
+      const response = await fetch(new URL(WEB_MANIFEST_NAME, document.baseURI), { credentials: "omit" });
+      if (!response.ok) return undefined;
+      return parseWebManifest(await response.json());
+    } catch {
+      return undefined;
+    }
+  })();
+  return webManifest;
+}
 
 const STYLE = `
 :host { display:block; min-height:320px; color:var(--pf-ink,#20242a); background:var(--pf-bg,#fff); font:14px/1.4 system-ui,sans-serif; }
@@ -145,7 +163,22 @@ export class PartFrameElement extends HTMLElement {
     if (!src) throw new HostError("SRC_REQUIRED", "<part-frame> requires a src attribute");
     return src;
   }
-  private urlState(): URLSearchParams { return new URLSearchParams(location.hash.replace(/^#/, "")); }
+  private async solidcraftBase(): Promise<string> {
+    return this.getAttribute("solidcraft") ?? (await siteManifest())?.base ?? DEFAULT_SOLIDCRAFT_DIR;
+  }
+  private urlState(): URLSearchParams { return this.hashState().state; }
+  // A fragment is either partframe's own state (`#vesa.row=Small&vesa.length=70%20mm`)
+  // or, on a page whose router owns the fragment, the route followed by that
+  // state as its query (`#/docs/?vesa.row=Small`). Reading and writing both
+  // keep the route, so a docsify page and its configurators share one URL.
+  private hashState(): { route: string; state: URLSearchParams } {
+    const raw = location.hash.replace(/^#/, "");
+    if (!raw.startsWith("/")) return { route: "", state: new URLSearchParams(raw) };
+    const query = raw.indexOf("?");
+    return query < 0
+      ? { route: raw, state: new URLSearchParams() }
+      : { route: raw.slice(0, query), state: new URLSearchParams(raw.slice(query + 1)) };
+  }
   private requestedRow(): string | undefined { return this.urlState().get(`${this.namespace()}.row`) ?? this.getAttribute("preset") ?? undefined; }
 
   private configureLoading(): void {
@@ -189,9 +222,10 @@ export class PartFrameElement extends HTMLElement {
     const initialRow = initialUrlState.get(`${this.namespace()}.row`) ?? this.getAttribute("preset") ?? undefined;
     this.status("Loading SolidCraft…");
     const container = this.root.querySelector<HTMLElement>(".pf-frame")!;
+    const solidcraft = await this.solidcraftBase();
     this.frame = mountFrame(container, {
       src: this.source(),
-      solidcraftBase: this.getAttribute("solidcraft") ?? "/solidcraft/",
+      solidcraftBase: solidcraft,
       allowOrigins: ["self"],
     });
     const opened = await this.frame.open();
@@ -206,7 +240,7 @@ export class PartFrameElement extends HTMLElement {
     this.root.querySelector<HTMLElement>(".pf-preview-slot")!.replaceChildren();
     this.root.querySelector<HTMLElement>(".pf-placeholder")!.hidden = true;
     try {
-      const response = await fetch(new URL("build.json", new URL(this.getAttribute("solidcraft") ?? "/solidcraft/", document.baseURI)));
+      const response = await fetch(new URL("build.json", new URL(solidcraft, document.baseURI)));
       if (response.ok) this.solidcraftVersion = String(object(await response.json()).version ?? "unknown");
     } catch { /* The open frame already proves the build is available. */ }
     this.status("Ready");
@@ -239,12 +273,13 @@ export class PartFrameElement extends HTMLElement {
 
   private writeUrlState(): void {
     if (!this.fullModel) return;
-    const state = this.urlState();
+    const { route, state } = this.hashState();
     const prefix = `${this.namespace()}.`;
     for (const key of [...state.keys()]) if (key.startsWith(prefix)) state.delete(key);
     if (this.currentRow) state.set(`${prefix}row`, this.currentRow);
     for (const parameter of this.fullModel.parameters) state.set(`${prefix}${parameter.name}`, parameter.expression);
-    const hash = state.toString();
+    const query = state.toString();
+    const hash = route ? `${route}${query ? `?${query}` : ""}` : query;
     history.replaceState(null, "", `${location.pathname}${location.search}${hash ? `#${hash}` : ""}`);
   }
 
@@ -375,14 +410,21 @@ export class PartFrameElement extends HTMLElement {
   }
 
   private async showBakedPreview(): Promise<void> {
-    const baked = this.getAttribute("baked");
-    if (!baked || this.frame) return;
+    if (this.frame) return;
     const src = new URL(this.source(), document.baseURI);
+    // Only a design has baked assets: a STEP, STL or GLB source is opened by
+    // SolidCraft itself and must not probe a neighbouring `out/` (R10).
+    if (!/\.(sc|sc\.json|json)$/i.test(src.pathname)) return;
+    // An explicit `baked` is a site-root path; the default sits beside the
+    // design, where `partframe bake` writes it (`bakedDir`, default `out/`).
+    const attribute = this.getAttribute("baked");
+    const baked = attribute ?? (await siteManifest())?.baked ?? DEFAULT_BAKED_DIR;
+    const base = attribute ? document.baseURI : new URL(".", src).href;
     const design = await fetch(src, { credentials: "omit" });
     if (!design.ok) return;
     const designBytes = await design.arrayBuffer();
     if (designBytes.byteLength > 16 * 1024 * 1024) return;
-    const manifestUrl = new URL("manifest.json", new URL(baked.endsWith("/") ? baked : `${baked}/`, document.baseURI));
+    const manifestUrl = new URL("manifest.json", new URL(baked.endsWith("/") ? baked : `${baked}/`, base));
     const response = await fetch(manifestUrl, { credentials: "omit" });
     if (!response.ok) return;
     const manifest = await response.json() as Manifest;

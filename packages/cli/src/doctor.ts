@@ -3,6 +3,7 @@
 
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { WEB_MANIFEST_NAME, parseWebManifest } from "@partframe/host";
 import { discoverParts } from "./bake.js";
 import { loadConfig, loadLock, readJson, resolveProjectPath } from "./config.js";
 import { resolveCli, solidcraftVersion } from "./solidcraft.js";
@@ -38,6 +39,21 @@ export async function doctorProject(cwd: string): Promise<DoctorReport> {
     messages.push(`Verified ${build.files.length} installed web files against upstream build.json`);
   } catch (error) {
     issues.push(`Cannot verify ${buildFile}: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  // The page manifest is what the element, the docsify plugin and every other
+  // host resolve the web build from; a stale or missing one is drift.
+  const webRoot = resolveProjectPath(cwd, config.webRoot);
+  for (const directory of [cwd, webRoot].filter((entry, position, all) => all.indexOf(entry) === position)) {
+    const manifestFile = path.join(directory, WEB_MANIFEST_NAME);
+    try {
+      const manifest = parseWebManifest(await readJson(manifestFile));
+      if (!manifest) throw new Error(`not a partframe.web/1 manifest`);
+      if (manifest.solidcraft !== lock.solidcraft) issues.push(`${path.relative(cwd, manifestFile) || WEB_MANIFEST_NAME} names SolidCraft ${manifest.solidcraft}, lock names ${lock.solidcraft}`);
+      const build = path.resolve(directory, manifest.base, "index.html");
+      if (!await fileExists(build)) issues.push(`${path.relative(cwd, manifestFile) || WEB_MANIFEST_NAME} points at a missing web build: ${manifest.base}`);
+    } catch (error) {
+      issues.push(`Cannot read ${path.relative(cwd, manifestFile) || WEB_MANIFEST_NAME}: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
   try {
     const cli = await resolveCli(cwd);

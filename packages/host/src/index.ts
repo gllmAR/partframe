@@ -242,3 +242,12 @@ export function mountFrame(container: HTMLElement, opts: FrameOptions): SolidCra
     },
   };
 }
+
+export {
+  DEFAULT_BAKED_DIR,
+  DEFAULT_SOLIDCRAFT_DIR,
+  WEB_MANIFEST_NAME,
+  parseWebManifest,
+  webPath,
+} from "./site.js";
+export type { WebManifest } from "./site.js";

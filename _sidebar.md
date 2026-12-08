@@ -1,5 +1,6 @@
 <!-- start-replace-sidebar include_root="true" -->
 * [partframe](/)
+* [Documentation](/docs/)
 * [Examples](/examples/)
   * [Reference parts](/examples/parts/)
     * [bracket](/examples/parts/bracket/)

@@ -247,22 +247,15 @@ The same `<part-frame>` element and the same self-hosted SolidCraft web build ru
 
 ```html
 <script type="module" src="/partframe/part-frame.js"></script>
-<part-frame
-  id="vesa"
-  src="parts/rpi-vesa75/rpi-vesa75.sc.json"
-  baked="parts/rpi-vesa75/out/"
-  solidcraft="/solidcraft/"
-  preset="VESA 100"
-  params="thickness width"
-  loading="visible">
-</part-frame>
+<part-frame id="vesa" src="parts/rpi-vesa75/rpi-vesa75.sc.json" preset="VESA 100" params="thickness width"></part-frame>
 ```
 
-- **Loading.** `visible` (default), `eager` or `interaction`; baked previews only fill the wait and only when their hash matches (R10).
+- **No page configuration.** `partframe update` writes `partframe.web.json` beside the pages it serves, and every host reads that one record: the element takes the web build's folder and the baked folder's name (`out/`) from it. A site without the manifest still works — the build is looked for at `solidcraft/` beside the page and previews in each design's `out/`.
+- **Loading.** `visible` (default), `eager` or `interaction`; baked previews only fill the wait and only when their hash matches (R10), and only for a design source.
 - **Narrowing.** `params` and `preset` only narrow what the design offers (R3).
 - **Shareable state** in the URL fragment, namespaced by element id so several parts can share a page: `#vesa.row=VESA%20100&vesa.thickness=4%20mm`, values in SolidCraft's unit syntax.
 - **Safety.** Parts load only from an allow-list of origins (default: same origin); designs carrying plugins open with plugins off; a size cap applies (default 16 MiB, the embed's own limit).
-- **docsify.** One classic `<script src>` bundle mounts fenced blocks with the same attributes and upgrades ordinary Markdown links to native designs (`.sc`, `.sc.json`, `.solidcraft`, `.scprt`, `.scasm`, `.scdwg`), exchange models (STEP/STP, STL, 3MF, OBJ, IGES/IGS), GLB and drawing documents (SVG, PDF). Every embed retains a download link. docsh `filelist` tags generate those links from actual files.
+- **docsify.** One classic `<script src>` bundle — and no other configuration — mounts fenced blocks with the same attributes and upgrades ordinary Markdown links to native designs (`.sc`, `.sc.json`, `.solidcraft`, `.scprt`, `.scasm`, `.scdwg`), exchange models (STEP/STP, STL, 3MF, OBJ, IGES/IGS), GLB and drawing documents (SVG, PDF). Every embed retains a download link. docsh `filelist` tags generate those links from actual files.
 
 **Tests.** Browser tests on the sample site (loading modes, preview hash check, slider, preset, download, URL state); R6 file-hash checks in the extension; checksum and `reuse lint` on every release.
 
@@ -275,8 +268,8 @@ These contracts are what agents implement and test against. S1 confirmed the Sol
 | Attribute | Values | Default |
 | --- | --- | --- |
 | `src` | URL of the `.sc` (required) | — |
-| `solidcraft` | URL of the self-hosted web build | `/solidcraft/` |
-| `baked` | URL of the baked folder (optional) | none: no preview, no pre-built downloads |
+| `solidcraft` | URL of the self-hosted web build | the site manifest's build, else `solidcraft/` |
+| `baked` | URL of the baked folder (optional) | the design's own `out/` |
 | `preset` | Configuration row name | design's active row |
 | `params` | Space-separated parameter names to show | all exposed parameters |
 | `loading` | `visible`, `eager`, `interaction` | `visible` |

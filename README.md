@@ -19,38 +19,53 @@ sources of truth. Edit through SolidCraft or its commands/MCP.
 ## Docsify: one script
 
 ```html
-<script src="/packages/docsify/dist/index.js"></script>
+<script src="packages/docsify/dist/index.js"></script>
 ```
 
 The classic-script bundle registers `part-frame` fences and upgrades ordinary
 Markdown links. It includes the GLB renderer and needs no separate module
-import or other partframe script.
+import or other partframe script. The path is relative to the site root: a
+project site published under `/partframe/` cannot use a leading slash, and
+docsify's hash router keeps the document base at `index.html` on every page.
 
 ````md
 ```part-frame
-src=parts/plate/plate.sc.json solidcraft=/solidcraft/0.58.0/ loading=visible
+src=examples/parts/plate/plate.sc.json preset="Small"
 ```
 
-[Plate](parts/plate/plate.sc.json)
-[GLB preview](parts/plate/out/default.glb)
-[STEP](parts/plate/out/presets/small.step)
-[STL](parts/plate/out/presets/small.stl)
-[Drawing](parts/plate/out/sheets/sheet-1.pdf)
+[Plate](examples/parts/plate/plate.sc.json)
+[GLB preview](examples/parts/plate/out/default.glb)
+[STEP](examples/parts/plate/out/presets/small.step)
+[STL](examples/parts/plate/out/presets/small.stl)
+[Drawing](examples/parts/plate/out/sheets/sheet-1.pdf)
 ````
+
+A longer fence quotes a fence without mounting it, so a page can document its
+own syntax.
 
 Native designs open a configurator; STEP/STL/3MF/OBJ/IGES open SolidCraft in
 view mode; GLB uses `<model-viewer>`; SVG/PDF open drawing documents. Every
-embed keeps a download link. Configure it beside `$docsify`:
+embed keeps a download link.
 
-```js
-window.$docsify.partframe = {
-  solidcraft: "/solidcraft/0.58.0/",
-  loading: "interaction",
-};
-```
+Nothing else is configured per site. `partframe update` writes
+`partframe.web.json` beside the pages (`{"schema": "partframe.web/1",
+"solidcraft": "0.58.0", "base": "solidcraft/0.58.0/", "baked": "out/"}`), and
+the element, the plugin, `doctor` and the bake step all read that one record.
+Without it a page still works: the web build is looked for at `solidcraft/`
+beside the page, and every design's previews at its own `out/`. Fences and
+links may override `solidcraft` and `baked`; the documentation never does.
+
+On a routed page the element keeps the router's path and appends its own state
+as that path's query (`#/docs/?docs-plate.row=Small&docs-plate.length=70%20mm`),
+namespaced by the element's `id`, so several configurators share one URL.
 
 Docsh's `filelist` generator creates these ordinary Markdown links from real
 fixture files. Run `./docsh/docsh.sh run` after changing examples.
+
+The documentation site itself runs the plugin: [Documentation](docs/README.md)
+mounts three configurators from fences and five viewers from links, and
+`packages/element/test/browser/docs.spec.ts` asserts exactly that — fences,
+link upgrades, the preset, and the route-preserving URL state.
 
 ## VSCodium extension
 
@@ -100,6 +115,7 @@ verifier also checks and runs SolidCraft's own example scripts.
 
 ## Documentation and releases
 
+- [Documentation](docs/README.md) — live configurators, fence reference
 - [SDD and requirements](docs/SDD.md)
 - [Upstream spike results](docs/spikes.md)
 - [Implementation handoff](docs/IMPLEMENTATION.md)

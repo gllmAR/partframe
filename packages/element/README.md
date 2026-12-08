@@ -4,15 +4,15 @@ The `<part-frame>` configurator, bundled with its GLB preview renderer.
 Supports SolidCraft `>=0.57.0 <0.59.0`.
 
 ```html
-<script type="module" src="/packages/element/dist/index.js"></script>
-<part-frame
-  src="/parts/plate/plate.sc.json"
-  solidcraft="/solidcraft/0.58.0/"
-  baked="/parts/plate/out/"
-  loading="visible"
-  params="length width">
-</part-frame>
+<script type="module" src="packages/element/dist/index.js"></script>
+<part-frame src="examples/parts/plate/plate.sc.json" params="length width"></part-frame>
 ```
+
+No paths to configure: `partframe update` writes `partframe.web.json` beside
+the page, and the element reads the installed build from it; a design's baked
+assets are found in its own `out/` (`bakedDir`). The `solidcraft` and `baked`
+attributes still override both for a one-off page. Falls back to
+`solidcraft/` beside the page when no manifest is served.
 
 Supports `visible`, `eager`, and `interaction` loading; namespaced URL state;
 presets and coalesced parameter edits; hash-checked previews; native JSON

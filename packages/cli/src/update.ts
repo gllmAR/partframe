@@ -6,6 +6,8 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import * as tar from "tar";
+import { WEB_MANIFEST_NAME, webPath } from "@partframe/host";
+import type { WebManifest } from "@partframe/host";
 import { bakeProject, discoverParts } from "./bake.js";
 import { loadConfig, loadLock, projectRelative, resolveProjectPath, writeJson } from "./config.js";
 import { PartframeError } from "./errors.js";
@@ -91,16 +93,18 @@ export async function updateProject(options: UpdateOptions): Promise<PartframeLo
   const release = await fetchRelease(fetchImpl, { channel, ...(options.to ? { to: options.to } : {}) });
   const version = releaseVersion(release);
   const previous = await loadLock(cwd).catch(() => undefined);
+  const assets = requiredAssets(release, version);
+  const currentCliAsset = assets.cli.name;
+  const lockedCliExists = previous ? await exists(resolveProjectPath(cwd, previous.cli)) : false;
   if (options.check) {
     log(previous?.solidcraft === version ? `SolidCraft ${version} is up to date` : `Update available: ${previous?.solidcraft ?? "none"} -> ${version}`);
     return undefined;
   }
-  if (previous?.solidcraft === version && previous.channel === channel) {
+  if (previous?.solidcraft === version && previous.channel === channel && lockedCliExists && previous.files.some(file => file.name === currentCliAsset)) {
     log(`SolidCraft ${version} is already installed`);
     return previous;
   }
 
-  const assets = requiredAssets(release, version);
   const staging = await mkdtemp(path.join(cwd, ".partframe-staging-"));
   try {
     log(`Downloading ${releasePlan(release, version, channel)}`);
@@ -175,6 +179,21 @@ export async function updateProject(options: UpdateOptions): Promise<PartframeLo
     const stagedLock = path.join(staging, "partframe.lock");
     await writeJson(stagedLock, lock);
     replacements.push({ source: stagedLock, target: path.join(cwd, "partframe.lock") });
+
+    // The pages read one manifest each, beside the designs they serve: no
+    // page config, one set of defaults for the element, the plugin and the CLI.
+    const webRoot = resolveProjectPath(cwd, config.webRoot);
+    for (const [index, directory] of [cwd, webRoot].filter((entry, position, all) => all.indexOf(entry) === position).entries()) {
+      const manifest: WebManifest = {
+        schema: "partframe.web/1",
+        solidcraft: version,
+        base: webPath(path.relative(directory, installed)),
+        baked: webPath(config.bakedDir),
+      };
+      const stagedManifest = path.join(staging, `web-${index}.json`);
+      await writeJson(stagedManifest, manifest);
+      replacements.push({ source: stagedManifest, target: path.join(directory, WEB_MANIFEST_NAME) });
+    }
 
     const reusePath = path.join(cwd, "REUSE.toml");
     const currentReuse = await readFile(reusePath, "utf8").catch(() => 'version = 1\n\n[[annotations]]\npath = ["**"]\nprecedence = "closest"\nSPDX-FileCopyrightText = "2026 partframe contributors"\nSPDX-License-Identifier = "AGPL-3.0-or-later"\n');
