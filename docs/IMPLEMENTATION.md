@@ -20,6 +20,7 @@ sources and distribution.
 | R10 | A SolidCraft-written source change hides the previously valid GLB preview |
 | docsify | One classic script include mounts a fence and six ordinary Markdown links (design, GLB, STEP, STL, SVG, PDF); the documentation site itself (`docs/README.md`) runs three configurators and five upgraded links, and keeps docsify's route in front of the element's URL state (`#/docs/?docs-plate.row=Small`); no per-site configuration — `partframe update` writes `partframe.web.json`, read by the element, the plugin, `doctor` and the pages |
 | VSCodium | Native `.sc.json` open/edit/no-write-before-Commit/Commit/CLI round trip in installed VSCodium |
+| Cross-platform lock | `update` reinstalls the host CLI when the lock names another OS's archive (even with the locked path present), `--check` says so, `doctor` reports `CLI platform drift`; Vitest covers both |
 | CI units | TypeScript builds, Vitest, REUSE lint |
 
 ## Upstream contracts that gate full v1
