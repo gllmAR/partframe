@@ -1,0 +1,8 @@
+{
+  "parts": ["examples/parts/**/*.sc.json"],
+  "webRoot": "examples/site/",
+  "solidcraftDir": "examples/site/solidcraft/",
+  "bakedDir": "out/",
+  "channel": "stable",
+  "allowOrigins": ["self"]
+}

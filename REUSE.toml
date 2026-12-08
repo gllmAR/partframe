@@ -1,0 +1,27 @@
+version = 1
+SPDX-PackageName = "partframe"
+SPDX-PackageSupplier = "partframe contributors"
+SPDX-PackageDownloadLocation = "https://codeberg.org/gllm/partframe"
+
+[[annotations]]
+path = ["**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 partframe contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Copied byte-for-byte from tangency-labs/solidcraft at commit
+# 4d8199aa7a535bb6208360b2d33aaa3333e4d706; see examples/upstream/README.md.
+[[annotations]]
+path = ["examples/upstream/drawing_m2.json", "examples/upstream/bracket.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 SolidCraft contributors"
+SPDX-License-Identifier = "MIT OR Apache-2.0"
+
+[[annotations]]
+path = ["examples/upstream/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Tangency Labs and SolidCraft contributors"
+SPDX-License-Identifier = "MIT OR Apache-2.0"
+
+# BEGIN GENERATED UPSTREAM ANNOTATIONS
+# END GENERATED UPSTREAM ANNOTATIONS

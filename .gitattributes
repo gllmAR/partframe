@@ -1,0 +1,4 @@
+*.sc diff=solidcraft
+*.sc.json diff=solidcraft
+*.scdwg diff=solidcraft
+*.scdwgt diff=solidcraft

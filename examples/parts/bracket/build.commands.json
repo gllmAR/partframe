@@ -1,0 +1,412 @@
+{
+  "description": "Reference bracket: suppression column for an optional gusset, a driven dimension, and a drawing saved as a linked .scdwg.",
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "width",
+        "expression": "60 mm",
+        "comment": "Width across the bracket",
+        "favorite": true
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "thickness",
+        "expression": "6 mm",
+        "comment": "Arm thickness"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "hole_d",
+        "expression": "8 mm",
+        "comment": "Mounting hole diameter"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "arm",
+        "expression": "40 mm",
+        "comment": "Length of the horizontal arm",
+        "favorite": true
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Profile",
+        "plane": "XZ"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            0
+          ]
+        ],
+        "closed": false,
+        "ids": [
+          "a"
+        ]
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          "a.end",
+          [
+            40,
+            6
+          ]
+        ],
+        "ids": [
+          "b"
+        ]
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          "b.end",
+          [
+            6,
+            6
+          ]
+        ],
+        "ids": [
+          "c"
+        ]
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          "c.end",
+          [
+            6,
+            30
+          ]
+        ],
+        "ids": [
+          "d"
+        ]
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          "d.end",
+          [
+            0,
+            30
+          ]
+        ],
+        "ids": [
+          "e"
+        ]
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          "e.end",
+          "a.start"
+        ],
+        "ids": [
+          "f"
+        ]
+      }
+    },
+    {
+      "command": "sketch.dimension",
+      "params": {
+        "entities": [
+          "a.start",
+          "a.end"
+        ],
+        "orientation": "horizontal",
+        "type": "distance",
+        "value": "arm"
+      }
+    },
+    {
+      "command": "sketch.dimension",
+      "params": {
+        "entities": [
+          "b.start",
+          "b.end"
+        ],
+        "type": "distance",
+        "value": "thickness"
+      }
+    },
+    {
+      "command": "sketch.dimension",
+      "params": {
+        "entities": [
+          "c.start",
+          "c.end"
+        ],
+        "type": "distance",
+        "value": "arm - thickness"
+      }
+    },
+    {
+      "command": "sketch.dimension",
+      "params": {
+        "entities": [
+          "a.start",
+          "a.end"
+        ],
+        "orientation": "horizontal",
+        "type": "distance",
+        "driven": true,
+        "name": "arm_measured"
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "width",
+        "direction": "negative",
+        "body_names": [
+          "Bracket"
+        ],
+        "name": "Body",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "edges": [
+          [
+            40,
+            -30,
+            -6
+          ]
+        ],
+        "radius": 2
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Holes",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          25,
+          -15
+        ],
+        "diameter": "hole_d"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          25,
+          -45
+        ],
+        "diameter": "hole_d"
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "thickness",
+        "direction": "negative",
+        "operation": "cut"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "GussetSketch",
+        "plane": "XZ"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            6,
+            6
+          ],
+          [
+            20,
+            6
+          ]
+        ],
+        "closed": false,
+        "ids": [
+          "g1"
+        ]
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          "g1.end",
+          [
+            6,
+            20
+          ]
+        ],
+        "ids": [
+          "g2"
+        ]
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          "g2.end",
+          "g1.start"
+        ],
+        "ids": [
+          "g3"
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "width",
+        "direction": "negative",
+        "name": "Gusset",
+        "operation": "join"
+      }
+    },
+    {
+      "command": "config.configure",
+      "params": {
+        "params": [
+          "width",
+          "thickness",
+          "hole_d",
+          "arm"
+        ],
+        "features": [
+          "Gusset"
+        ]
+      }
+    },
+    {
+      "command": "config.row",
+      "params": {
+        "name": "Plain",
+        "values": {
+          "param:width": "60 mm",
+          "suppress:Gusset": true
+        },
+        "reply": "short"
+      }
+    },
+    {
+      "command": "config.row",
+      "params": {
+        "name": "Gusseted",
+        "values": {
+          "param:width": "80 mm",
+          "suppress:Gusset": false
+        },
+        "reply": "short"
+      }
+    },
+    {
+      "command": "config.rule",
+      "params": {
+        "rule": {
+          "id": "width-range",
+          "name": "Bracket width",
+          "condition": {
+            "type": "always"
+          },
+          "effect": {
+            "type": "parameter_range",
+            "parameter": "width",
+            "minimum": "40 mm",
+            "maximum": "120 mm"
+          }
+        }
+      }
+    },
+    {
+      "command": "drawing.create",
+      "params": {
+        "name": "bracket",
+        "first_sheet_name": "Sheet 1"
+      }
+    },
+    {
+      "command": "drawing.properties.set",
+      "params": {
+        "values": {
+          "part_number": "PF-BRACKET",
+          "description": "Reference bracket"
+        }
+      }
+    },
+    {
+      "command": "drawing.view.base",
+      "params": {
+        "sheet": "Sheet 1",
+        "view": "front",
+        "scale": "1:1",
+        "position_mm": [
+          140,
+          175
+        ]
+      }
+    },
+    {
+      "command": "drawing.view.base",
+      "params": {
+        "sheet": "Sheet 1",
+        "view": "right",
+        "scale": "1:1",
+        "position_mm": [
+          140,
+          70
+        ]
+      }
+    }
+  ]
+}

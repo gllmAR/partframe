@@ -1,0 +1,236 @@
+{
+  "description": "Reference plate: two configuration rows, a length range rule and a dimensioned drawing.",
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "length",
+        "expression": "100 mm",
+        "comment": "Overall length",
+        "favorite": true
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "width",
+        "expression": "80 mm",
+        "comment": "Overall width",
+        "favorite": true
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "thickness",
+        "expression": "12 mm",
+        "comment": "Plate thickness"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "bore_d",
+        "expression": "10 mm",
+        "comment": "Bore diameter"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "StockSketch",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.rectangle.two_point",
+      "params": {
+        "p0": [
+          0,
+          0
+        ],
+        "p1": [
+          100,
+          80
+        ]
+      }
+    },
+    {
+      "command": "sketch.dimension",
+      "params": {
+        "entities": [
+          "l1.start",
+          "l1.end"
+        ],
+        "orientation": "horizontal",
+        "type": "distance",
+        "value": "length"
+      }
+    },
+    {
+      "command": "sketch.dimension",
+      "params": {
+        "entities": [
+          "l2.start",
+          "l2.end"
+        ],
+        "orientation": "vertical",
+        "type": "distance",
+        "value": "width"
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "distance": "thickness",
+        "body_names": [
+          "Plate"
+        ],
+        "name": "Stock",
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.hole",
+      "params": {
+        "diameter": "bore_d",
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "name": "Bore1",
+        "position": [
+          20,
+          20,
+          "thickness"
+        ],
+        "type": "simple"
+      }
+    },
+    {
+      "command": "solid.hole",
+      "params": {
+        "diameter": "bore_d",
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "name": "Bore2",
+        "position": [
+          60,
+          50,
+          "thickness"
+        ],
+        "type": "simple"
+      }
+    },
+    {
+      "command": "config.configure",
+      "params": {
+        "params": [
+          "length",
+          "width",
+          "thickness",
+          "bore_d"
+        ],
+        "features": [
+          "Bore2"
+        ]
+      }
+    },
+    {
+      "command": "config.row",
+      "params": {
+        "name": "Small",
+        "values": {
+          "param:length": "70 mm",
+          "param:width": "60 mm",
+          "param:thickness": "8 mm",
+          "param:bore_d": "8 mm",
+          "suppress:Bore2": true
+        },
+        "reply": "short"
+      }
+    },
+    {
+      "command": "config.row",
+      "params": {
+        "name": "Large",
+        "values": {
+          "param:length": "130 mm",
+          "param:width": "100 mm",
+          "param:thickness": "16 mm",
+          "param:bore_d": "12 mm",
+          "suppress:Bore2": false
+        },
+        "reply": "short"
+      }
+    },
+    {
+      "command": "config.rule",
+      "params": {
+        "rule": {
+          "id": "length-range",
+          "name": "Stock length",
+          "condition": {
+            "type": "always"
+          },
+          "effect": {
+            "type": "parameter_range",
+            "parameter": "length",
+            "minimum": "60 mm",
+            "maximum": "150 mm"
+          }
+        }
+      }
+    },
+    {
+      "command": "drawing.create",
+      "params": {
+        "name": "plate",
+        "first_sheet_name": "Sheet 1"
+      }
+    },
+    {
+      "command": "drawing.properties.set",
+      "params": {
+        "values": {
+          "part_number": "PF-PLATE",
+          "description": "Reference plate",
+          "material": "6061-T6",
+          "finish": "Anodised"
+        }
+      }
+    },
+    {
+      "command": "drawing.view.base",
+      "params": {
+        "sheet": "Sheet 1",
+        "view": "top",
+        "scale": "1:2",
+        "position_mm": [
+          140,
+          175
+        ]
+      }
+    },
+    {
+      "command": "drawing.view.base",
+      "params": {
+        "sheet": "Sheet 1",
+        "view": "front",
+        "scale": "1:2",
+        "position_mm": [
+          140,
+          70
+        ]
+      }
+    }
+  ]
+}

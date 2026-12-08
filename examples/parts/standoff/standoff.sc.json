@@ -1,0 +1,248 @@
+{
+  "format": "solidcraft/81",
+  "name": "standoff.sc",
+  "units": "mm",
+  "params": [
+    {
+      "name": "height",
+      "expr": "20 mm",
+      "unit": "mm",
+      "comment": "Overall height",
+      "model": false
+    },
+    {
+      "name": "outer_d",
+      "expr": "8 mm",
+      "unit": "mm",
+      "comment": "Outside diameter",
+      "model": false
+    },
+    {
+      "name": "bore_d",
+      "expr": "4.5 mm",
+      "unit": "mm",
+      "comment": "Clearance bore for the screw",
+      "model": false
+    },
+    {
+      "name": "d1",
+      "expr": "outer_d",
+      "unit": "mm",
+      "model": true
+    }
+  ],
+  "text_params": [
+    {
+      "name": "thread",
+      "text": "M4",
+      "comment": "Thread this standoff fits (label only)"
+    }
+  ],
+  "features": [
+    {
+      "id": 1,
+      "name": "Body",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XY"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "c1.center",
+            "pos": [0.0, 0.0],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "c1",
+            "type": "circle",
+            "c": 1,
+            "r": 4.0,
+            "construction": false
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "diameter",
+            "c": 0,
+            "value": 8.0,
+            "param": "d1"
+          },
+          {
+            "id": "k2",
+            "type": "coincident",
+            "p": 0,
+            "q": 1
+          }
+        ],
+        "counters": {
+          "c": 1,
+          "k": 2
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Body",
+      "suppressed": false,
+      "body_names": [
+        "Standoff"
+      ],
+      "requested_body_names": [
+        "Standoff"
+      ],
+      "param_names": [
+        "d2"
+      ],
+      "type": "extrude",
+      "sketch": 1,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "height",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "new_body"
+    },
+    {
+      "id": 3,
+      "name": "Clearance",
+      "suppressed": false,
+      "param_names": [
+        "d3"
+      ],
+      "face_names": [
+        "F2:top"
+      ],
+      "type": "hole",
+      "position": [0.0, 0.0, 20.0],
+      "at": [
+        0.0,
+        0.0,
+        "height"
+      ],
+      "direction": [0.0, 0.0, -1.0],
+      "diameter": "bore_d",
+      "hole": {
+        "type": "simple"
+      }
+    }
+  ],
+  "next_id": 8,
+  "next_component_color_index": 0,
+  "configs": {
+    "columns": [
+      {
+        "param": "height"
+      },
+      {
+        "param": "outer_d"
+      },
+      {
+        "param": "bore_d"
+      },
+      {
+        "param": "thread"
+      }
+    ],
+    "rows": [
+      {
+        "id": 4,
+        "name": "Default",
+        "cells": [
+          "20 mm",
+          "8 mm",
+          "4.5 mm",
+          "M4"
+        ]
+      },
+      {
+        "id": 5,
+        "name": "M3",
+        "cells": [
+          "15 mm",
+          "6 mm",
+          "3.4 mm",
+          "M3"
+        ]
+      },
+      {
+        "id": 6,
+        "name": "M4",
+        "cells": [
+          "20 mm",
+          "8 mm",
+          "4.5 mm",
+          "M4"
+        ]
+      },
+      {
+        "id": 7,
+        "name": "M5",
+        "cells": [
+          "25 mm",
+          "10 mm",
+          "5.5 mm",
+          "M5"
+        ]
+      }
+    ],
+    "row_identities": {
+      "4": 4637999498455138746,
+      "5": 10800420185656123116,
+      "6": 14908387506232394814,
+      "7": 7085747899399896649
+    },
+    "active": "Default",
+    "rules": [
+      {
+        "id": "bore-choices",
+        "name": "Clearance bores",
+        "enabled": true,
+        "length_unit": "mm",
+        "condition": {
+          "type": "always"
+        },
+        "effect": {
+          "type": "allow_parameter_values",
+          "parameter": "bore_d",
+          "expressions": [
+            "3.4 mm",
+            "4.5 mm",
+            "5.5 mm"
+          ]
+        }
+      },
+      {
+        "id": "height-range",
+        "name": "Standoff height",
+        "enabled": true,
+        "length_unit": "mm",
+        "condition": {
+          "type": "always"
+        },
+        "effect": {
+          "type": "parameter_range",
+          "parameter": "height",
+          "minimum": "10 mm",
+          "maximum": "40 mm"
+        }
+      }
+    ]
+  },
+  "favorites": [
+    "height"
+  ]
+}

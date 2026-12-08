@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 partframe contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { defineConfig } from "@playwright/test";
+
+const executablePath = process.env.PARTFRAME_CHROMIUM;
+const firefox = process.env.PF_FIREFOX === "1";
+
+export default defineConfig({
+  testDir: "./test/browser",
+  timeout: 240_000,
+  expect: { timeout: 30_000 },
+  workers: 1,
+  reporter: "list",
+  use: {
+    baseURL: "http://127.0.0.1:4173",
+    viewport: { width: 1440, height: 1000 },
+    actionTimeout: 60_000,
+    launchOptions: {
+      ...(executablePath ? { executablePath } : {}),
+      args: ["--enable-unsafe-swiftshader", "--no-sandbox"],
+    },
+  },
+  projects: [
+    { name: "chromium", use: { browserName: "chromium" } },
+    ...(firefox ? [{ name: "firefox", use: { browserName: "firefox" as const, launchOptions: { firefoxUserPrefs: { "webgl.disabled": false } } } }] : []),
+  ],
+  webServer: {
+    command: "node packages/element/test/server.mjs",
+    cwd: "../..",
+    url: "http://127.0.0.1:4173/examples/site/",
+    reuseExistingServer: !process.env.CI,
+    timeout: 30_000,
+  },
+});

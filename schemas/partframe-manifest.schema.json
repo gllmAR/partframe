@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codeberg.org/gllm/partframe/raw/branch/main/schemas/partframe-manifest.schema.json",
+  "title": "partframe baked manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "solidcraft", "source", "panel", "default", "presets", "sheets"],
+  "properties": {
+    "schema": { "const": "partframe.manifest/1" },
+    "solidcraft": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "linked"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "linked": { "type": "object", "additionalProperties": { "$ref": "#/$defs/sha256" } }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "parameters", "presets", "switches", "readouts"],
+      "properties": {
+        "source": { "enum": ["design-form", "config-inputs", "config-table", "favourites", "all"] },
+        "parameters": { "type": "array", "items": { "$ref": "#/$defs/parameter" } },
+        "presets": { "type": "array", "items": { "$ref": "#/$defs/preset" } },
+        "switches": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["feature", "on"],
+            "properties": { "feature": { "type": "string" }, "on": { "type": "boolean" } }
+          }
+        },
+        "readouts": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["name", "value"],
+            "properties": { "name": { "type": "string" }, "value": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "default": {
+      "type": "object", "additionalProperties": false, "required": ["glb"],
+      "properties": { "glb": { "$ref": "#/$defs/output" } }
+    },
+    "presets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["glb", "step", "stl", "3mf"],
+        "properties": {
+          "glb": { "$ref": "#/$defs/output" }, "step": { "$ref": "#/$defs/output" },
+          "stl": { "$ref": "#/$defs/output" }, "3mf": { "$ref": "#/$defs/output" }
+        }
+      }
+    },
+    "sheets": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["drawing", "sheet", "svg", "pdf", "status"],
+        "properties": {
+          "drawing": { "type": "string" }, "sheet": { "type": "string" },
+          "svg": { "$ref": "#/$defs/output" }, "pdf": { "$ref": "#/$defs/output" },
+          "status": { "enum": ["current", "out-of-date", "placeholder", "failed"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "output": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))" },
+    "parameter": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "unit", "expression", "value", "step"],
+      "properties": {
+        "name": { "type": "string" }, "unit": { "type": "string" },
+        "expression": { "type": "string" }, "value": { "type": "string" },
+        "comment": { "type": "string" },
+        "range": {
+          "type": "object", "additionalProperties": false, "required": ["min", "max"],
+          "properties": { "min": { "type": "string" }, "max": { "type": "string" } }
+        },
+        "choices": { "type": "array", "items": { "type": "string" } },
+        "step": { "type": "string" }
+      }
+    },
+    "preset": {
+      "type": "object", "additionalProperties": false, "required": ["name", "active"],
+      "properties": { "name": { "type": "string" }, "active": { "type": "boolean" } }
+    }
+  }
+}

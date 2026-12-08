@@ -1,0 +1,23 @@
+{
+  "description": "Reference standoff: allowed-values rule on the clearance bore, a text parameter, and a height range rule.",
+  "commands": [
+    {"command": "parameters.add", "params": {"name": "height", "expression": "20 mm", "comment": "Overall height", "favorite": true}},
+    {"command": "parameters.add", "params": {"name": "outer_d", "expression": "8 mm", "comment": "Outside diameter"}},
+    {"command": "parameters.add", "params": {"name": "bore_d", "expression": "4.5 mm", "comment": "Clearance bore for the screw"}},
+    {"command": "parameters.add", "params": {"name": "thread", "expression": "M4", "unit": "text", "comment": "Thread this standoff fits (label only)"}},
+
+    {"command": "sketch.create", "params": {"name": "Body", "plane": "XY"}},
+    {"command": "sketch.circle.center", "params": {"center": [0, 0], "diameter": "outer_d"}},
+    {"command": "sketch.finish", "params": {}},
+    {"command": "solid.extrude", "params": {"distance": "height", "body_names": ["Standoff"], "name": "Body", "operation": "new"}},
+
+    {"command": "solid.hole", "params": {"diameter": "bore_d", "direction": [0, 0, -1], "name": "Clearance", "position": [0, 0, "height"], "type": "simple"}},
+
+    {"command": "config.configure", "params": {"params": ["height", "outer_d", "bore_d", "thread"]}},
+    {"command": "config.row", "params": {"name": "M3", "values": {"param:height": "15 mm", "param:outer_d": "6 mm", "param:bore_d": "3.4 mm", "param:thread": "M3"}, "reply": "short"}},
+    {"command": "config.row", "params": {"name": "M4", "values": {"param:height": "20 mm", "param:outer_d": "8 mm", "param:bore_d": "4.5 mm", "param:thread": "M4"}, "reply": "short"}},
+    {"command": "config.row", "params": {"name": "M5", "values": {"param:height": "25 mm", "param:outer_d": "10 mm", "param:bore_d": "5.5 mm", "param:thread": "M5"}, "reply": "short"}},
+    {"command": "config.rule", "params": {"rule": {"id": "bore-choices", "name": "Clearance bores", "condition": {"type": "always"}, "effect": {"type": "allow_parameter_values", "parameter": "bore_d", "expressions": ["3.4 mm", "4.5 mm", "5.5 mm"]}}}},
+    {"command": "config.rule", "params": {"rule": {"id": "height-range", "name": "Standoff height", "condition": {"type": "always"}, "effect": {"type": "parameter_range", "parameter": "height", "minimum": "10 mm", "maximum": "40 mm"}}}}
+  ]
+}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no, viewport-fit=cover">
+  <meta name="description" content="partframe packages SolidCraft's released web build and CLI into SolidCraft configurators for web pages, documentation sites, CI and VSCodium.">
+  <meta name="author" content="partframe contributors">
+  <link rel="icon" type="image/svg+xml" href="medias/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
+  <link rel="manifest" href="favicon/site.webmanifest">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
+  <meta name="theme-color" content="#cc3333">
+  <title>partframe — SolidCraft configurators</title>
+
+  <meta property="og:url"          content="https://gllmAR.github.io/partframe/">
+  <meta property="og:type"         content="website">
+  <meta property="og:title"        content="partframe — SolidCraft configurators">
+  <meta property="og:description"  content="SolidCraft configurators for web pages, documentation sites, CI and VSCodium. partframe packages SolidCraft's released web build and CLI without modifying them.">
+  <meta property="og:image"       content="https://gllmAR.github.io/partframe/favicon/opengraph.png">
+  <meta property="og:image:width"  content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt"    content="partframe — SolidCraft configurators">
+  <meta property="og:site_name"    content="partframe">
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="partframe — SolidCraft configurators">
+  <meta name="twitter:description" content="SolidCraft configurators for web pages, documentation sites, CI and VSCodium. partframe packages SolidCraft's released web build and CLI without modifying them.">
+  <meta name="twitter:image"      content="https://gllmAR.github.io/partframe/favicon/opengraph.png">
+  <meta name="twitter:image:alt"  content="partframe — SolidCraft configurators">
+
+  <!-- Docsify 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@5/dist/themes/core.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@5/dist/themes/addons/core-dark.min.css" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="https://gllmar.github.io/docsify-lightbox-v5/docsify-lightbox.css">
+
+</head>
+<body>
+  <div id="app"></div>
+
+
+  <script>
+    window.$docsify = {
+       name: 'partframe',
+      repo: 'https://codeberg.org/gllm/partframe',
+      loadSidebar: true,
+      loadNavbar: true,
+      auto2top: true,
+      maxLevel: 6,
+      subMaxLevel: 2,
+      relativePath: true,
+      search: {
+        namespace: 'partframe',
+        placeholder: '      🔍',
+        noData: '       🤷‍♂️',
+        depth: 3,
+        hideOtherSidebarContent: false,
+      },
+      shiki: {
+        theme: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'github-dark' : 'github-light',
+        themes: ['github-light', 'github-dark'],
+        langs: ['python', 'bash', 'shell', 'javascript', 'typescript', 'css', 'html', 'json', 'yaml', 'toml', 'markdown', 'diff', 'xml', 'sql', 'text', 'rust', 'go', 'c', 'cpp', 'java', 'php', 'ruby', 'dockerfile', 'nginx', 'graphql'],
+      },
+      alias: {
+        '/(?!wiki/).*/_sidebar.md': '/_sidebar.md',
+        '/.*/_navbar.md':           '/_navbar.md',
+      },
+      sidebarCollapse: { autoExpand: true, persist: false },
+      imgGrid: { columns: 3, minItems: 3 },
+      imageCaption: { textAlign: 'center', fontStyle: 'italic' },
+      unhashtagLinkExtensions: ['.pdf', '.html', '.docx', '.jpg', '.m4a', '.mp3', '.vtt', '.json', '.png', '.aiff', '.wav', '.ogg', '.flac', '.opus', '.webm', '.xml', '.csv', '.blend', '.stl', '.glb', '.gltf', '.svg', '.m3u8'],
+      copyCode: { buttonText: '📋', errorText: '⚠️', successText: '✅' },
+      pagination: { previousText: '←', nextText: '→', crossChapter: true },
+      partframe: { solidcraft: '/examples/site/solidcraft/0.58.0/', loading: 'interaction' },
+    };
+  </script>
+
+
+  <!-- remote-repo must load before Docsify -->
+<script src="https://gllmar.github.io/docsify-remote-repo/docsify-remote-repo.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@5/dist/docsify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@5/dist/plugins/front-matter.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@5/dist/plugins/search.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@sy-records/docsify-shiki@1/dist/index.min.js"></script>
+  <script src="https://gllmar.github.io/docsify-lightbox-v5/docsify-lightbox.js"></script>
+  <script src="https://gllmar.github.io/docsify-mermaid-lightbox/docsify-mermaid-lightbox.js"></script>
+  <script src="https://gllmar.github.io/docsify-img-grid/docsify-img-grid.js"></script>
+  <script src="https://gllmar.github.io/docsify-img-caption/docsify-img-caption.js"></script>
+  <script src="https://gllmar.github.io/docsify-v5-sidebar-collapse/docsify-v5-sidebar-collapse.js"></script>
+  <script src="https://gllmar.github.io/docsify-repo-toolbar/docsify-repo-toolbar.js"></script>
+  <script src="https://gllmar.github.io/docsify-unhashtaglink/docsify-unhashtaglink.js"></script>
+  <script src="https://unpkg.com/docsify-pagination/dist/docsify-pagination.min.js"></script>
+  <script src="/packages/docsify/dist/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code/dist/docsify-copy-code.min.js"></script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "commands": [
+    {
+      "command": "drawing.open",
+      "params": {
+        "drawing": "bracket"
+      }
+    },
+    {
+      "command": "drawing.dimension.from_model",
+      "params": {
+        "view": "{{view:front}}"
+      }
+    },
+    {
+      "command": "drawing.dimension.from_model",
+      "params": {
+        "view": "{{view:right}}"
+      }
+    },
+    {
+      "command": "drawing.save_file",
+      "params": {
+        "path": "bracket.scdwg"
+      }
+    },
+    {
+      "command": "drawing.check",
+      "params": {}
+    }
+  ],
+  "description": "Second build phase: model dimensions on the saved views, then a refresh so the sheets are current. View ids are assigned at build time, so {{view:<direction>}} is resolved by build.mjs."
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Second build phase for the reference plate: model dimensions on the top view. {{view:top}} is replaced with the saved view's id by build.mjs, because view ids are assigned at build time.",
+  "commands": [
+    {
+      "command": "drawing.open",
+      "params": {
+        "drawing": "plate"
+      }
+    },
+    {
+      "command": "drawing.dimension.from_model",
+      "params": {
+        "view": "{{view:top}}"
+      }
+    },
+    {
+      "command": "drawing.check",
+      "params": {}
+    }
+  ]
+}

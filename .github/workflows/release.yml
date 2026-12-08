@@ -1,0 +1,107 @@
+name: Test, package, and release every push
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: partframe-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install system and package dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends unzip
+          corepack enable
+          corepack prepare pnpm@10.33.0 --activate
+          pnpm install --frozen-lockfile
+          python -m pip install reuse==6.2.0 -e docsh
+      - name: Build and unit test
+        run: |
+          pnpm build
+          pnpm test
+          reuse lint
+      - name: Build native fixtures
+        run: pnpm build:parts
+      - name: Install browser runtimes
+        run: pnpm exec playwright install --with-deps chromium firefox
+      - name: Verify transactional update and baked assets
+        run: |
+          node packages/cli/dist/cli.js update --to 0.58.0
+          node packages/cli/dist/cli.js doctor
+      - name: Verify native and upstream fixtures
+        run: |
+          node examples/verify-parts.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
+          node examples/verify-upstream.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
+      - name: Run browser matrix
+        run: PF_FIREFOX=1 pnpm test:browser
+        env:
+          SOLIDCRAFT_CLI: ${{ github.workspace }}/.partframe/cli/0.58.0/solidcraft-cli
+      - name: Install VSCodium
+        run: |
+          curl -fL --retry 3 https://github.com/VSCodium/vscodium/releases/latest/download/codium-linux-x64.tar.gz -o /tmp/codium.tar.gz
+          mkdir -p /tmp/codium
+          tar -xzf /tmp/codium.tar.gz -C /tmp/codium
+          /tmp/codium/codium --version
+      - name: Test VSCodium native editing
+        run: xvfb-run -a pnpm --filter partframe-vscode test:integration
+        env:
+          CODIUM: /tmp/codium/codium
+          SOLIDCRAFT_CLI: ${{ github.workspace }}/.partframe/cli/0.58.0/solidcraft-cli
+          PARTFRAME_WEB: ${{ github.workspace }}/examples/site/solidcraft/0.58.0
+      - name: Generate docsh links and package artifacts
+        run: |
+          ./docsh/docsh.sh run
+          mkdir -p release
+          cp packages/element/dist/index.js release/part-frame.js
+          cp packages/docsify/dist/index.js release/docsify-partframe.js
+          pnpm --filter partframe-vscode package
+          cp packages/vscode/partframe-vscode-0.1.0.vsix release/
+          pnpm --filter partframe pack --pack-destination ../../release
+          pnpm --filter @partframe/host pack --pack-destination ../../release
+          pnpm --filter @partframe/panel pack --pack-destination ../../release
+          pnpm --filter @partframe/element pack --pack-destination ../../release
+          pnpm --filter docsify-partframe pack --pack-destination ../../release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: partframe-packages
+          path: release/
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: partframe-packages
+          path: release
+      - name: Create prerelease for this commit
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-${{ github.run_number }}-${{ github.run_attempt }}
+          name: partframe 0.1.0 build ${{ github.run_number }} (${{ github.sha }})
+          prerelease: true
+          generate_release_notes: true
+          files: release/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

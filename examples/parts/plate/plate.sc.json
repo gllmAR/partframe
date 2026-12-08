@@ -1,0 +1,1058 @@
+{
+  "format": "solidcraft/81",
+  "name": "plate.sc",
+  "units": "mm",
+  "params": [
+    {
+      "name": "length",
+      "expr": "100 mm",
+      "unit": "mm",
+      "comment": "Overall length",
+      "model": false
+    },
+    {
+      "name": "width",
+      "expr": "80 mm",
+      "unit": "mm",
+      "comment": "Overall width",
+      "model": false
+    },
+    {
+      "name": "thickness",
+      "expr": "12 mm",
+      "unit": "mm",
+      "comment": "Plate thickness",
+      "model": false
+    },
+    {
+      "name": "bore_d",
+      "expr": "10 mm",
+      "unit": "mm",
+      "comment": "Bore diameter",
+      "model": false
+    },
+    {
+      "name": "d1",
+      "expr": "length",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d2",
+      "expr": "width",
+      "unit": "mm",
+      "model": true
+    }
+  ],
+  "features": [
+    {
+      "id": 1,
+      "name": "StockSketch",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XY"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "p1",
+            "pos": [0.0, 0.0],
+            "fixed": false
+          },
+          {
+            "id": "p2",
+            "pos": [100.0, 0.0],
+            "fixed": false
+          },
+          {
+            "id": "p3",
+            "pos": [100.0, 80.0],
+            "fixed": false
+          },
+          {
+            "id": "p4",
+            "pos": [0.0, 80.0],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l4",
+            "type": "line",
+            "a": 4,
+            "b": 1,
+            "construction": false
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "horizontal",
+            "l": 0
+          },
+          {
+            "id": "k2",
+            "type": "horizontal",
+            "l": 2
+          },
+          {
+            "id": "k3",
+            "type": "vertical",
+            "l": 1
+          },
+          {
+            "id": "k4",
+            "type": "vertical",
+            "l": 3
+          },
+          {
+            "id": "k5",
+            "type": "coincident",
+            "p": 0,
+            "q": 1
+          },
+          {
+            "id": "k6",
+            "type": "distance_x",
+            "p": 1,
+            "q": 2,
+            "value": 100.0,
+            "param": "d1"
+          },
+          {
+            "id": "k7",
+            "type": "distance_y",
+            "p": 2,
+            "q": 3,
+            "value": 80.0,
+            "param": "d2"
+          }
+        ],
+        "counters": {
+          "k": 7,
+          "l": 4,
+          "p": 4
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Stock",
+      "suppressed": false,
+      "body_names": [
+        "Plate"
+      ],
+      "requested_body_names": [
+        "Plate"
+      ],
+      "param_names": [
+        "d3"
+      ],
+      "type": "extrude",
+      "sketch": 1,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "thickness",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "new_body"
+    },
+    {
+      "id": 3,
+      "name": "Bore1",
+      "suppressed": false,
+      "param_names": [
+        "d4"
+      ],
+      "face_names": [
+        "F2:top"
+      ],
+      "type": "hole",
+      "position": [20.0, 20.0, 12.0],
+      "at": [
+        20.0,
+        20.0,
+        "thickness"
+      ],
+      "direction": [0.0, 0.0, -1.0],
+      "diameter": "bore_d",
+      "hole": {
+        "type": "simple"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Bore2",
+      "suppressed": false,
+      "param_names": [
+        "d5"
+      ],
+      "face_names": [
+        "F2:top"
+      ],
+      "type": "hole",
+      "position": [60.0, 50.0, 12.0],
+      "at": [
+        60.0,
+        50.0,
+        "thickness"
+      ],
+      "direction": [0.0, 0.0, -1.0],
+      "diameter": "bore_d",
+      "hole": {
+        "type": "simple"
+      }
+    }
+  ],
+  "next_id": 8,
+  "next_component_color_index": 0,
+  "configs": {
+    "columns": [
+      {
+        "param": "length"
+      },
+      {
+        "param": "width"
+      },
+      {
+        "param": "thickness"
+      },
+      {
+        "param": "bore_d"
+      },
+      {
+        "suppress": 4
+      }
+    ],
+    "rows": [
+      {
+        "id": 5,
+        "name": "Default",
+        "cells": [
+          "100 mm",
+          "80 mm",
+          "12 mm",
+          "10 mm",
+          "false"
+        ]
+      },
+      {
+        "id": 6,
+        "name": "Small",
+        "cells": [
+          "70 mm",
+          "60 mm",
+          "8 mm",
+          "8 mm",
+          "true"
+        ]
+      },
+      {
+        "id": 7,
+        "name": "Large",
+        "cells": [
+          "130 mm",
+          "100 mm",
+          "16 mm",
+          "12 mm",
+          "false"
+        ]
+      }
+    ],
+    "row_identities": {
+      "5": 5461360347380224463,
+      "6": 7102997290402082385,
+      "7": 7317897609263419812
+    },
+    "active": "Default",
+    "rules": [
+      {
+        "id": "length-range",
+        "name": "Stock length",
+        "enabled": true,
+        "length_unit": "mm",
+        "condition": {
+          "type": "always"
+        },
+        "effect": {
+          "type": "parameter_range",
+          "parameter": "length",
+          "minimum": "60 mm",
+          "maximum": "150 mm"
+        }
+      }
+    ]
+  },
+  "favorites": [
+    "length",
+    "width"
+  ],
+  "drawings": [
+    {
+      "format": "solidcraft-drawing/18",
+      "id": "91wwc6ahd0jrs",
+      "name": "plate",
+      "sources": [
+        {
+          "id": "8b2cndfafje8x"
+        }
+      ],
+      "properties": {
+        "description": "Reference plate",
+        "finish": "Anodised",
+        "material": "6061-T6",
+        "part_number": "PF-PLATE"
+      },
+      "units": "follow_model",
+      "projection": "third",
+      "language": "en",
+      "line_group": "0.5",
+      "sheets": [
+        {
+          "id": "7xh34pcpqbqys",
+          "name": "Sheet 1",
+          "sheet": {
+            "size": {
+              "standard": "a3"
+            },
+            "orientation": "landscape"
+          },
+          "border": {
+            "margins": {
+              "left_mm": 10.0,
+              "right_mm": 10.0,
+              "top_mm": 10.0,
+              "bottom_mm": 10.0
+            },
+            "filing_margin": false,
+            "drawing_border_line_mm": 0.7,
+            "grid": {
+              "from_centre": {
+                "field_mm": 50.0
+              }
+            },
+            "skip_i_and_o": true,
+            "label_sides": "iso",
+            "zone_labels": true,
+            "grid_border_mm": 5.0,
+            "centring_mark_mm": 0.0,
+            "centring_mark_start": "sheet_edge",
+            "trimming_mark_mm": null
+          },
+          "title_block": {
+            "size_mm": [180.0, 61.0],
+            "outline_line_mm": 0.7,
+            "cell_line_mm": 0.35,
+            "cells": [
+              {
+                "name": "title",
+                "rect_mm": [-180.0, 0.0, -68.0, 14.0],
+                "label": {
+                  "text": "Title",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "component",
+                          "key": "name",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 5.0,
+                    "align": "left",
+                    "fit": {
+                      "max_chars": 25,
+                      "wide_max_chars": 30,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "identification_number",
+                "rect_mm": [-68.0, 0.0, 0.0, 14.0],
+                "label": {
+                  "text": "Identification number",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "drawing",
+                          "key": "number",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 5.0,
+                    "align": "left",
+                    "fit": {
+                      "max_chars": 16,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "created_by",
+                "rect_mm": [-180.0, 14.0, -121.0, 24.0],
+                "label": {
+                  "text": "Created by",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "revision",
+                          "key": "designer",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 3.5,
+                    "align": "left",
+                    "fit": {
+                      "max_chars": 20,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "approved_by",
+                "rect_mm": [-121.0, 14.0, -62.0, 24.0],
+                "label": {
+                  "text": "Approved by",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "revision",
+                          "key": "checker",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 3.5,
+                    "align": "left",
+                    "fit": {
+                      "max_chars": 20,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "date_of_issue",
+                "rect_mm": [-62.0, 14.0, -30.0, 24.0],
+                "label": {
+                  "text": "Date of issue",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "revision",
+                          "key": "date",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 3.5,
+                    "align": "left",
+                    "fit": {
+                      "max_chars": 10,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "sheet",
+                "rect_mm": [-30.0, 14.0, 0.0, 24.0],
+                "label": {
+                  "text": "Sheet",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "sheet",
+                          "key": "number",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      },
+                      {
+                        "text": "/"
+                      },
+                      {
+                        "field": {
+                          "source": "sheet",
+                          "key": "count",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 3.5,
+                    "align": "centre",
+                    "fit": {
+                      "max_chars": 9,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "material",
+                "rect_mm": [-180.0, 24.0, -100.0, 34.0],
+                "label": {
+                  "text": "Material",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "component",
+                          "key": "material",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 3.5,
+                    "align": "left",
+                    "fit": {
+                      "max_chars": null,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "finish",
+                "rect_mm": [-100.0, 24.0, -30.0, 34.0],
+                "label": {
+                  "text": "Finish",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "component",
+                          "key": "finish",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 3.5,
+                    "align": "left",
+                    "fit": {
+                      "max_chars": null,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "mass",
+                "rect_mm": [-30.0, 24.0, 0.0, 34.0],
+                "label": {
+                  "text": "Mass",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "component",
+                          "key": "mass",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 3.5,
+                    "align": "centre",
+                    "fit": {
+                      "max_chars": null,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "legal_owner",
+                "rect_mm": [-180.0, 34.0, -100.0, 49.0],
+                "label": {
+                  "text": "Legal owner",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "drawing",
+                          "key": "organization",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 3.5,
+                    "align": "left",
+                    "fit": {
+                      "max_chars": null,
+                      "wide_max_chars": null,
+                      "wrap": true
+                    }
+                  }
+                }
+              },
+              {
+                "name": "general_tolerances",
+                "rect_mm": [-100.0, 34.0, -30.0, 49.0],
+                "label": {
+                  "text": "General tolerances",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [],
+                    "cap_mm": 2.5,
+                    "align": "left",
+                    "fit": {
+                      "max_chars": null,
+                      "wide_max_chars": null,
+                      "wrap": true
+                    }
+                  }
+                }
+              },
+              {
+                "name": "projection",
+                "rect_mm": [-30.0, 34.0, 0.0, 49.0],
+                "label": {
+                  "text": "Projection",
+                  "cap_mm": 2.5
+                },
+                "kind": "projection_symbol"
+              },
+              {
+                "name": "scale",
+                "rect_mm": [-180.0, 49.0, -158.0, 61.0],
+                "label": {
+                  "text": "Scale",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "sheet",
+                          "key": "scale",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 3.5,
+                    "align": "centre",
+                    "fit": {
+                      "max_chars": 9,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "document_type",
+                "rect_mm": [-158.0, 49.0, -116.0, 61.0],
+                "label": {
+                  "text": "Document type",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [],
+                    "cap_mm": 3.5,
+                    "align": "left",
+                    "fit": {
+                      "max_chars": 24,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "document_status",
+                "rect_mm": [-116.0, 49.0, -86.0, 61.0],
+                "label": {
+                  "text": "Document status",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [],
+                    "cap_mm": 3.5,
+                    "align": "left",
+                    "fit": {
+                      "max_chars": 16,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "language",
+                "rect_mm": [-86.0, 49.0, -68.0, 61.0],
+                "label": {
+                  "text": "Language",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "drawing",
+                          "key": "language",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 3.5,
+                    "align": "centre",
+                    "fit": {
+                      "max_chars": 5,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "revision",
+                "rect_mm": [-68.0, 49.0, -48.0, 61.0],
+                "label": {
+                  "text": "Revision",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [
+                      {
+                        "field": {
+                          "source": "revision",
+                          "key": "revision",
+                          "format": {
+                            "unit": null,
+                            "decimals": null
+                          }
+                        }
+                      }
+                    ],
+                    "cap_mm": 3.5,
+                    "align": "centre",
+                    "fit": {
+                      "max_chars": 6,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              },
+              {
+                "name": "department",
+                "rect_mm": [-48.0, 49.0, 0.0, 61.0],
+                "label": {
+                  "text": "Department",
+                  "cap_mm": 2.5
+                },
+                "kind": {
+                  "text": {
+                    "content": [],
+                    "cap_mm": 3.5,
+                    "align": "left",
+                    "fit": {
+                      "max_chars": 28,
+                      "wide_max_chars": null,
+                      "wrap": false
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "title_block_overrides": {
+            "document_type": "Part drawing",
+            "general_tolerances": "Unless stated: linear ±0.2 mm, angles ±0.5°. Break sharp edges 0.2 mm."
+          },
+          "dpi": 300.0,
+          "documents": {
+            "source": "8b2cndfafje8x",
+            "component": 0
+          },
+          "excluded": {
+            "count": false,
+            "print": false
+          }
+        }
+      ],
+      "views": [
+        {
+          "id": "34ypsm4x97qp4",
+          "sheet": "7xh34pcpqbqys",
+          "kind": {
+            "base": {
+              "source": "8b2cndfafje8x",
+              "view": "top"
+            }
+          },
+          "place": {
+            "at": [140.0, 175.0]
+          },
+          "settings": {
+            "scale": "1:2"
+          }
+        },
+        {
+          "id": "7fsgvez4nxg2w",
+          "sheet": "7xh34pcpqbqys",
+          "kind": {
+            "base": {
+              "source": "8b2cndfafje8x",
+              "view": "front"
+            }
+          },
+          "place": {
+            "at": [140.0, 70.0]
+          },
+          "settings": {
+            "scale": "1:2"
+          }
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "08102bq9q7j17",
+          "view": "34ypsm4x97qp4",
+          "kind": {
+            "radial": {
+              "edge": {
+                "body": "Plate",
+                "origin_feature": 2,
+                "name": "F2:top|F3:bore:side:0"
+              },
+              "diameter": true
+            }
+          },
+          "offset_mm": 10.0,
+          "text": "centred",
+          "decimals": 2,
+          "from_model": {
+            "feature": {
+              "feature": 3,
+              "param": "Diameter"
+            }
+          }
+        },
+        {
+          "id": "0h98cm7wz4daz",
+          "view": "34ypsm4x97qp4",
+          "kind": {
+            "linear": {
+              "a": {
+                "body": "Plate",
+                "origin_feature": 2,
+                "edges": [
+                  "F2:side:l4|F2:start",
+                  "F2:side:l1|F2:side:l4",
+                  "F2:side:l1|F2:start"
+                ]
+              },
+              "b": {
+                "body": "Plate",
+                "origin_feature": 2,
+                "edges": [
+                  "F2:side:l1|F2:start",
+                  "F2:side:l1|F2:side:l2",
+                  "F2:side:l2|F2:start"
+                ]
+              },
+              "direction": "horizontal",
+              "reading": "projected"
+            }
+          },
+          "offset_mm": -10.0,
+          "text": "centred",
+          "decimals": 2,
+          "from_model": {
+            "sketch": {
+              "sketch": 1,
+              "constraint": "k6"
+            }
+          }
+        },
+        {
+          "id": "2npaqkqap5kc4",
+          "view": "34ypsm4x97qp4",
+          "kind": {
+            "linear": {
+              "a": {
+                "body": "Plate",
+                "origin_feature": 2,
+                "edges": [
+                  "F2:side:l1|F2:start",
+                  "F2:side:l1|F2:side:l2",
+                  "F2:side:l2|F2:start"
+                ]
+              },
+              "b": {
+                "body": "Plate",
+                "origin_feature": 2,
+                "edges": [
+                  "F2:side:l2|F2:side:l3",
+                  "F2:side:l3|F2:start",
+                  "F2:side:l2|F2:start"
+                ]
+              },
+              "direction": "vertical",
+              "reading": "projected"
+            }
+          },
+          "offset_mm": -10.0,
+          "text": "centred",
+          "decimals": 2,
+          "from_model": {
+            "sketch": {
+              "sketch": 1,
+              "constraint": "k7"
+            }
+          }
+        },
+        {
+          "id": "f33zz9eex9b9p",
+          "view": "34ypsm4x97qp4",
+          "kind": {
+            "radial": {
+              "edge": {
+                "body": "Plate",
+                "origin_feature": 2,
+                "name": "F2:top|F4:bore:side:0"
+              },
+              "diameter": true
+            }
+          },
+          "offset_mm": 10.0,
+          "text": "centred",
+          "decimals": 2,
+          "from_model": {
+            "feature": {
+              "feature": 4,
+              "param": "Diameter"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

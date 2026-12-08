@@ -1,0 +1,498 @@
+{
+  "format": "solidcraft/81",
+  "name": "bracket.sc",
+  "units": "mm",
+  "params": [
+    {
+      "name": "width",
+      "expr": "60 mm",
+      "unit": "mm",
+      "comment": "Width across the bracket",
+      "model": false
+    },
+    {
+      "name": "thickness",
+      "expr": "6 mm",
+      "unit": "mm",
+      "comment": "Arm thickness",
+      "model": false
+    },
+    {
+      "name": "hole_d",
+      "expr": "8 mm",
+      "unit": "mm",
+      "comment": "Mounting hole diameter",
+      "model": false
+    },
+    {
+      "name": "arm",
+      "expr": "40 mm",
+      "unit": "mm",
+      "comment": "Length of the horizontal arm",
+      "model": false
+    },
+    {
+      "name": "d1",
+      "expr": "arm",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d2",
+      "expr": "thickness",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d3",
+      "expr": "arm - thickness",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d6",
+      "expr": "hole_d",
+      "unit": "mm",
+      "model": true
+    },
+    {
+      "name": "d7",
+      "expr": "hole_d",
+      "unit": "mm",
+      "model": true
+    }
+  ],
+  "features": [
+    {
+      "id": 1,
+      "name": "Profile",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XZ"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "a.start",
+            "pos": [0.0, 0.0],
+            "fixed": false
+          },
+          {
+            "id": "a.end",
+            "pos": [40.0, 0.0],
+            "fixed": false
+          },
+          {
+            "id": "b.end",
+            "pos": [40.0, 6.0],
+            "fixed": false
+          },
+          {
+            "id": "c.end",
+            "pos": [6.0, 6.0],
+            "fixed": false
+          },
+          {
+            "id": "d.end",
+            "pos": [6.0, 30.0],
+            "fixed": false
+          },
+          {
+            "id": "e.end",
+            "pos": [0.0, 30.0],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "a",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "b",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "c",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "d",
+            "type": "line",
+            "a": 4,
+            "b": 5,
+            "construction": false
+          },
+          {
+            "id": "e",
+            "type": "line",
+            "a": 5,
+            "b": 6,
+            "construction": false
+          },
+          {
+            "id": "f",
+            "type": "line",
+            "a": 6,
+            "b": 1,
+            "construction": false
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "coincident",
+            "p": 0,
+            "q": 1
+          },
+          {
+            "id": "k2",
+            "type": "distance_x",
+            "p": 1,
+            "q": 2,
+            "value": 40.0,
+            "param": "d1"
+          },
+          {
+            "id": "k3",
+            "type": "distance",
+            "p": 2,
+            "q": 3,
+            "value": 6.0,
+            "param": "d2"
+          },
+          {
+            "id": "k4",
+            "type": "distance",
+            "p": 3,
+            "q": 4,
+            "value": 34.0,
+            "param": "d3"
+          },
+          {
+            "id": "k5",
+            "type": "distance_x",
+            "p": 1,
+            "q": 2,
+            "value": 40.0,
+            "driven": true,
+            "driven_param": "arm_measured"
+          }
+        ],
+        "counters": {
+          "k": 5
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Body",
+      "suppressed": false,
+      "body_names": [
+        "Bracket"
+      ],
+      "requested_body_names": [
+        "Bracket"
+      ],
+      "param_names": [
+        "d4"
+      ],
+      "type": "extrude",
+      "sketch": 1,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "width",
+        "convention": "total_distance",
+        "direction": "negative"
+      },
+      "operation": "new_body"
+    },
+    {
+      "id": 3,
+      "name": "Fillet1",
+      "suppressed": false,
+      "param_names": [
+        "d5"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 1.0, 0.0],
+          "min": [0.0, -60.0, -30.0],
+          "max": [40.0, 0.0, 0.0]
+        }
+      ],
+      "edge_names": [
+        "F2:side:b|F2:side:c"
+      ],
+      "type": "fillet",
+      "edges": [
+        [40.0, -30.0, -6.0]
+      ],
+      "radius": "2",
+      "turn": "auto"
+    },
+    {
+      "id": 4,
+      "name": "Holes",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XY"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "c1.center",
+            "pos": [25.0, -15.0],
+            "fixed": false
+          },
+          {
+            "id": "c2.center",
+            "pos": [25.0, -45.0],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "c1",
+            "type": "circle",
+            "c": 1,
+            "r": 4.0,
+            "construction": false
+          },
+          {
+            "id": "c2",
+            "type": "circle",
+            "c": 2,
+            "r": 4.0,
+            "construction": false
+          }
+        ],
+        "constraints": [
+          {
+            "id": "k1",
+            "type": "diameter",
+            "c": 0,
+            "value": 8.0,
+            "param": "d6"
+          },
+          {
+            "id": "k2",
+            "type": "diameter",
+            "c": 1,
+            "value": 8.0,
+            "param": "d7"
+          }
+        ],
+        "counters": {
+          "c": 2,
+          "k": 2
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Extrude1",
+      "suppressed": false,
+      "param_names": [
+        "d8"
+      ],
+      "type": "extrude",
+      "sketch": 4,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "thickness",
+        "convention": "total_distance",
+        "direction": "negative"
+      },
+      "operation": "cut"
+    },
+    {
+      "id": 6,
+      "name": "GussetSketch",
+      "suppressed": false,
+      "type": "sketch",
+      "plane": {
+        "type": "origin",
+        "name": "XZ"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "g1.start",
+            "pos": [6.0, 6.0],
+            "fixed": false
+          },
+          {
+            "id": "g1.end",
+            "pos": [20.0, 6.0],
+            "fixed": false
+          },
+          {
+            "id": "g2.end",
+            "pos": [6.0, 20.0],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "g1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "g2",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "g3",
+            "type": "line",
+            "a": 3,
+            "b": 1,
+            "construction": false
+          }
+        ],
+        "constraints": [],
+        "counters": {}
+      }
+    },
+    {
+      "id": 7,
+      "name": "Gusset",
+      "suppressed": false,
+      "param_names": [
+        "d9"
+      ],
+      "type": "extrude",
+      "sketch": 6,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "width",
+        "convention": "total_distance",
+        "direction": "negative"
+      },
+      "operation": "join"
+    }
+  ],
+  "next_id": 11,
+  "next_component_color_index": 0,
+  "configs": {
+    "columns": [
+      {
+        "param": "width"
+      },
+      {
+        "param": "thickness"
+      },
+      {
+        "param": "hole_d"
+      },
+      {
+        "param": "arm"
+      },
+      {
+        "suppress": 7
+      }
+    ],
+    "rows": [
+      {
+        "id": 8,
+        "name": "Default",
+        "cells": [
+          "60 mm",
+          "6 mm",
+          "8 mm",
+          "40 mm",
+          "false"
+        ]
+      },
+      {
+        "id": 9,
+        "name": "Plain",
+        "cells": [
+          "60 mm",
+          "6 mm",
+          "8 mm",
+          "40 mm",
+          "true"
+        ]
+      },
+      {
+        "id": 10,
+        "name": "Gusseted",
+        "cells": [
+          "80 mm",
+          "6 mm",
+          "8 mm",
+          "40 mm",
+          "false"
+        ]
+      }
+    ],
+    "row_identities": {
+      "8": 2679413931973956493,
+      "9": 4503176362628127507,
+      "10": 9777785724867654784
+    },
+    "active": "Default",
+    "rules": [
+      {
+        "id": "width-range",
+        "name": "Bracket width",
+        "enabled": true,
+        "length_unit": "mm",
+        "condition": {
+          "type": "always"
+        },
+        "effect": {
+          "type": "parameter_range",
+          "parameter": "width",
+          "minimum": "40 mm",
+          "maximum": "120 mm"
+        }
+      }
+    ]
+  },
+  "favorites": [
+    "arm",
+    "width"
+  ]
+}

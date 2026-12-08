@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>partframe — sample site</title>
+  <link rel="icon" type="image/svg+xml" href="../../medias/favicon.svg">
+  <style>
+    :root { color-scheme: light dark; --accent: #cc3333; }
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 1100px; padding: 2rem 1rem 4rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+    p.lead { margin: 0 0 2rem; opacity: .75; }
+    section { border: 1px solid currentColor; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
+    section > h2 { font-size: 1rem; margin: 0 0 .25rem; }
+    section > p { margin: 0 0 1rem; font-size: .875rem; opacity: .75; }
+    part-frame { display: block; min-height: 420px; }
+    #status { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; border-left: 3px solid var(--accent); padding: .5rem .75rem; }
+  </style>
+</head>
+<body>
+  <h1>partframe sample site</h1>
+  <p class="lead">
+    Two elements of the same design and the same self-hosted SolidCraft build, one per loading mode.
+    The configured state travels in the URL fragment, namespaced by element id, so this page can be
+    reloaded or shared with a configuration applied.
+  </p>
+
+  <!--
+    The element and its panel are built by the workspace: `pnpm build`.
+    SolidCraft itself is served from this folder (`./solidcraft/`), same origin,
+    installed by `partframe update`. Neither is a CDN: the editor embed only
+    works when page and web build share an origin (SDD, "Hosts").
+  -->
+  <section>
+    <h2>plate — <code>loading="eager"</code>, preset <code>Large</code></h2>
+    <p>Loads SolidCraft as soon as the page opens. The baked preview under <code>../parts/plate/out/</code> is shown while it boots, and only while its recorded design hash matches.</p>
+    <part-frame
+      id="plate"
+      src="../parts/plate/plate.sc.json"
+      solidcraft="./solidcraft/0.58.0/"
+      baked="../parts/plate/out/"
+      preset="Large"
+      params="length width thickness bore_d"
+      loading="eager"></part-frame>
+  </section>
+
+  <section>
+    <h2>bracket — <code>loading="interaction"</code>, narrowed parameters</h2>
+    <p>Waits for a click before it fetches the web build. <code>params</code> narrows the panel to two controls; the design still offers all four, and the rest stay settable from the URL.</p>
+    <part-frame
+      id="bracket"
+      src="../parts/bracket/bracket.sc.json"
+      solidcraft="./solidcraft/0.58.0/"
+      baked="../parts/bracket/out/"
+      preset="Gusseted"
+      params="width arm"
+      loading="interaction"></part-frame>
+  </section>
+
+  <section>
+    <h2>events</h2>
+    <p>Every element emits <code>pf-ready</code>, <code>pf-change</code>, <code>pf-error</code> and <code>pf-commit</code>. This log is the assertion surface of the browser tests.</p>
+    <div id="status">waiting for the element…</div>
+  </section>
+
+  <!-- Element: `pnpm --filter @partframe/element build` writes dist/index.js. -->
+  <script type="module" src="../../packages/element/dist/index.js"></script>
+  <script type="module">
+    const log = [];
+    const status = document.getElementById("status");
+    const write = () => { status.textContent = log.join("\n") || "no events yet"; };
+    const describe = (event) => {
+      const detail = event.detail ?? {};
+      const keys = Object.entries(detail).map(([key, value]) =>
+        `${key}=${typeof value === "object" ? JSON.stringify(value) : value}`).join(" ");
+      return `${event.type} on #${event.target.id}: ${keys}`;
+    };
+
+    for (const element of document.querySelectorAll("part-frame")) {
+      for (const type of ["pf-ready", "pf-change", "pf-error", "pf-commit"]) {
+        element.addEventListener(type, (event) => {
+          log.unshift(describe(event));
+          write();
+        });
+      }
+    }
+
+    if (!customElements.get("part-frame")) {
+      log.push("part-frame is not defined: build the workspace (pnpm build) and serve the repository root.");
+      write();
+    }
+  </script>
+</body>
+</html>

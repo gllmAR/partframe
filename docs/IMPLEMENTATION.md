@@ -1,0 +1,121 @@
+# Implementation and agent handoff
+
+This is the executable plan for finishing partframe. The normative requirements
+remain R1–R10 in [`SDD.md`](SDD.md); upstream results are in
+[`spikes.md`](spikes.md). Do not add a CAD engine, viewer kernel, drawing
+implementation, design parser, or design serializer. Native `.sc.json` is the
+default source; `.commands.json` is only a recipe; `.sc` is for binary-heavy
+sources and distribution.
+
+## Current verified state
+
+| Area | Verified |
+| --- | --- |
+| WP0 | S1–S6 passed with released, checksummed SolidCraft 0.57.0 and the 0.58.0 update |
+| CLI | Transactional update, checksum fault rollback, failed-smoke rollback, bake, manifest schema, doctor |
+| Native format | Three native `.sc.json` designs pass CLI read/save/reopen and metadata/geometry comparisons |
+| Upstream examples | Both copied SolidCraft examples pass checksum/build/eval; upstream drawing exports SVG/PDF |
+| Host | Same-origin open, origin allow-list, byte cap, command registry, export/save acknowledgement |
+| Panel/element | Parameters, choices/ranges, text, switches, readouts, coalesced edits, URL state, Commit |
+| R10 | A SolidCraft-written source change hides the previously valid GLB preview |
+| docsify | One classic script include mounts a fence and six ordinary Markdown links (design, GLB, STEP, STL, SVG, PDF) |
+| VSCodium | Native `.sc.json` open/edit/no-write-before-Commit/Commit/CLI round trip in installed VSCodium |
+| CI units | TypeScript builds, Vitest, REUSE lint |
+
+## Upstream contracts that gate full v1
+
+1. **Live export bytes — [SolidCraft #15274](https://github.com/tangency-labs/solidcraft/issues/15274).**
+   `file.export` reports success, but the host cannot read those bytes and no
+   download occurs from the editor API. The host detects `readFile` and uses it
+   when available. Until then it raises `UPSTREAM_FILE_BYTES` and links the
+   issue. Baked downloads are unaffected. Do not create an exporter here.
+2. **Linked `.scdwg` writes — same byte-transfer boundary.**
+   `document.export` contains design JSON, not the linked drawing bytes. The
+   extension currently registers `.sc.json` and `.sc`, not `.scdwg`. Add linked
+   drawing Commit only after the upstream read/write API supports it, or after
+   an upstream native-drawing export method lands. A view-only `.scdwg` editor
+   must not be presented as complete (R8).
+3. **Container Commit.** `.sc` export is JSON, so the extension converts with
+   the pinned CLI. The code path exists; it still needs its integration test.
+
+Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
+
+## Remaining work, in order
+
+### A. Release infrastructure (independent; do first)
+
+- Add a GitHub Actions test job on every push to `main`: Node 22, pnpm locked
+  install, unit tests, REUSE, both upstream verifiers, bake, transactional
+  update/doctor, Chromium and Firefox browser tests, VSCodium integration, VSIX.
+- Add a release job gated on that test job. Tag `v0.1.0-<run>-<attempt>` as a
+  prerelease and attach CLI/npm archives, the two browser bundles and VSIX.
+  Every green push gets a release; a failed test job publishes nothing.
+- Keep docsh Pages separate. Build the native parts, baked files, browser
+  bundles and SolidCraft before `docsh run`, or generated filelist links will
+  point at missing artifacts. Package only the static allow-list, never
+  `node_modules`, `.partframe`, test output or `.git`.
+- Add npm/Open VSX publishing only with the corresponding secrets. GitHub
+  releases work without those secrets and are the required per-push baseline.
+
+### B. Complete browser matrix
+
+- Run all current Playwright tests with `PF_FIREFOX=1` in addition to Chromium.
+- Do not weaken assertions for WebGL/WebGPU differences; use the software
+  renderer only as the CI graphics backend.
+- Add a valid baked GLB download test and a PDF/SVG drawing-link test.
+- Keep the current explicit upstream-error test for live exports. Replace it
+  with a byte/download round trip only when #15274 is in the pinned release.
+
+### C. Finish VSCodium native formats
+
+- Duplicate the native integration fixture as a ZIP-container `.sc`, then test:
+  open → parameter edit → hash unchanged → Commit → CLI conversion → eval.
+- Test external save refresh, with no baked preview at any point.
+- Test `partframe.update` against a local fake release server, including a bad
+  checksum, and verify the previous global-storage installation stays live.
+- Package with `vsce package --no-dependencies`; install the VSIX into a clean
+  VSCodium profile and rerun native open/Commit. This catches dependencies that
+  worked only from the monorepo.
+- Add `.scdwg` only after its write contract passes (above). Recipe preview
+  (`.commands.json`) is a separate, non-design editor and must validate command
+  names against the pinned `commands --schemas` output.
+
+### D. Woodpecker plugin
+
+- Provide the bake image and scheduled update job described in WP10.
+- The scheduled job runs update + full fixture tests, commits the new lock and
+  rebaked outputs, and opens one PR. Failed checksum/smoke leaves no PR change.
+- Keep GitHub per-push releases and Codeberg/Woodpecker releases on the same
+  commit SHA and artifact hashes.
+
+### E. Documentation and v1 sign-off
+
+- Every package README: install, complete usage, supported SolidCraft range.
+- Keep docsh `filelist` tags and generated links in `examples/README.md`; rerun
+  `./docsh/docsh.sh run` after changing fixture files.
+- Update the SDD only with verified contracts. Link each workaround to its
+  upstream issue (R7).
+- Release v1 only when all reference parts and the full matrix pass. Do not
+  label the current prereleases v1 while #15274 or linked-drawing Commit is
+  incomplete (R8).
+
+## Commands for the next agent
+
+```sh
+pnpm install
+pnpm build
+pnpm test
+SOLIDCRAFT_CLI=/path/to/solidcraft-cli pnpm build:parts
+node examples/verify-parts.mjs --cli /path/to/solidcraft-cli
+node examples/verify-upstream.mjs --cli /path/to/solidcraft-cli
+node packages/cli/dist/cli.js update --to 0.58.0
+node packages/cli/dist/cli.js doctor
+PF_FIREFOX=1 pnpm test:browser
+SOLIDCRAFT_CLI=/path/to/solidcraft-cli PARTFRAME_WEB=examples/site/solidcraft/0.58.0 \
+  pnpm --filter partframe-vscode test:integration
+./docsh/docsh.sh run
+```
+
+Release checklist: clean status, all commands green, REUSE clean, VSIX
+installs, native and upstream fixtures pass, generated docsh diff reviewed,
+then commit and push. The release job creates the prerelease for that push.

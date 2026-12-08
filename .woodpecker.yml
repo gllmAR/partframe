@@ -1,0 +1,15 @@
+steps:
+  reuse:
+    image: python:3.13-alpine
+    commands:
+      - pip install --no-cache-dir reuse==6.2.0
+      - reuse lint
+  test:
+    image: node:22-bookworm
+    commands:
+      - apt-get update && apt-get install -y --no-install-recommends unzip
+      - corepack enable
+      - corepack prepare pnpm@10.33.0 --activate
+      - pnpm install --frozen-lockfile
+      - pnpm build
+      - pnpm test

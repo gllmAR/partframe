@@ -1,0 +1,56 @@
+name: Deploy static content to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends unzip
+          corepack enable && corepack prepare pnpm@10.33.0 --activate
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          python -m pip install -e docsh
+      - name: Build packages and native artifacts
+        run: |
+          pnpm build
+          pnpm build:parts
+          node packages/cli/dist/cli.js update --to 0.58.0
+      - name: Generate docsh links
+        run: ./docsh/docsh.sh run
+      - name: Assemble static allow-list
+        run: |
+          mkdir -p /tmp/partframe-site/packages/element /tmp/partframe-site/packages/docsify
+          cp -a index.html README.md _sidebar.md _navbar.md theme.css sitemap.xml docs examples favicon medias LICENSE LICENSES /tmp/partframe-site/
+          cp -a packages/element/dist packages/element/README.md /tmp/partframe-site/packages/element/
+          cp -a packages/docsify/dist packages/docsify/README.md /tmp/partframe-site/packages/docsify/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/partframe-site
+      - uses: actions/deploy-pages@v4
