@@ -27,7 +27,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const cli = process.env.SOLIDCRAFT_CLI ?? "solidcraft-cli";
+const cli = process.env.SOLIDCRAFT_CLI ?? (() => {
+  try {
+    const lock = JSON.parse(readFileSync(path.join(here, "../../partframe.lock"), "utf8"));
+    return path.resolve(here, "../..", lock.cli);
+  } catch {
+    return "solidcraft-cli";
+  }
+})();
 const PINNED = "0.58";
 
 function fail(message) {
