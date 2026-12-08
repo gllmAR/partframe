@@ -1,0 +1,88 @@
+(function() {
+  // Define default configuration
+  var defaultConfig = {
+    wrapInFigure: true,
+    textAlign: 'center',    // Caption text alignment
+    fontStyle: 'italic',    // Caption font style
+    imageAlign: 'center'    // Image alignment: 'left', 'center', or 'right'
+  };
+
+  function getConfig() {
+    var userConfig = (window.$docsify && window.$docsify.imageCaption) || {};
+    return Object.assign({}, defaultConfig, userConfig);
+  }
+
+  function applyImageAlignment(img, alignment) {
+    // Reset any existing styling
+    img.style.display = '';
+    img.style.margin = '';
+
+    // Apply alignment rules
+    if (alignment === 'center') {
+      img.style.display = 'block';
+      img.style.margin = '0 auto';
+    } else if (alignment === 'left') {
+      img.style.display = 'block';
+      img.style.margin = '0 auto 0 0';
+    } else if (alignment === 'right') {
+      img.style.display = 'block';
+      img.style.margin = '0 0 0 auto';
+    }
+  }
+
+  window.$docsify = window.$docsify || {};
+  window.$docsify.plugins = (window.$docsify.plugins || []).concat(function(hook) {
+    hook.doneEach(function() {
+      var config = getConfig();
+      var contentEl = document.querySelector('.content');
+      if (!contentEl) return;
+      
+      var images = contentEl.querySelectorAll('img[alt]');
+      images.forEach(function(img) {
+        var altText = img.getAttribute('alt');
+        // Skip caption if alt text is empty, only whitespace, or just a single space
+        if (altText && altText.trim() !== '') {
+          if (config.wrapInFigure) {
+            // Create a figure and figcaption for semantic markup
+            var figure = document.createElement('figure');
+            var figcaption = document.createElement('figcaption');
+
+            // Make the figure fill its container (e.g. grid cell) so the image is not shrunk
+            figure.style.width = '100%';
+            figure.style.margin = '0';
+            
+            // Apply user-configurable styling to the figcaption
+            figcaption.style.textAlign = config.textAlign;
+            figcaption.style.fontStyle = config.fontStyle;
+            figcaption.textContent = altText;
+
+            // Insert the figure before the image, then move the image and add the caption
+            img.insertAdjacentElement('beforebegin', figure);
+            figure.appendChild(img);
+            figure.appendChild(figcaption);
+
+            // Ensure the image fills the figure
+            img.style.width = '100%';
+            img.style.maxWidth = '100%';
+
+            // Apply image alignment
+            applyImageAlignment(img, config.imageAlign);
+          } else {
+            // Fallback: just place a caption below the image without figure/figcaption
+            var caption = document.createElement('div');
+            caption.style.textAlign = config.textAlign;
+            caption.style.fontStyle = config.fontStyle;
+            caption.textContent = altText;
+            img.insertAdjacentElement('afterend', caption);
+
+            // Apply image alignment
+            applyImageAlignment(img, config.imageAlign);
+          }
+        } else {
+          // Even if there's no caption, apply image alignment
+          applyImageAlignment(img, config.imageAlign);
+        }
+      });
+    });
+  });
+})();

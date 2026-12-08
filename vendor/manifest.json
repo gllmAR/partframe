@@ -1,0 +1,112 @@
+{
+  "docsify/core.min.css": {
+    "url": "https://cdn.jsdelivr.net/npm/docsify@5/dist/themes/core.min.css",
+    "sha256": "2c028932f6cbd605",
+    "size": 43211
+  },
+  "docsify/core-dark.min.css": {
+    "url": "https://cdn.jsdelivr.net/npm/docsify@5/dist/themes/addons/core-dark.min.css",
+    "sha256": "052b6f366957d9db",
+    "size": 1285
+  },
+  "docsify/docsify.min.js": {
+    "url": "https://cdn.jsdelivr.net/npm/docsify@5/dist/docsify.min.js",
+    "sha256": "a1cd0033ddc41a62",
+    "size": 188562
+  },
+  "docsify/front-matter.min.js": {
+    "url": "https://cdn.jsdelivr.net/npm/docsify@5/dist/plugins/front-matter.min.js",
+    "sha256": "ac7dbbc15ef703d0",
+    "size": 5300
+  },
+  "docsify/search.min.js": {
+    "url": "https://cdn.jsdelivr.net/npm/docsify@5/dist/plugins/search.min.js",
+    "sha256": "a53c0d624a77d7b8",
+    "size": 154504
+  },
+  "docsify-shiki/index.min.js": {
+    "url": "https://cdn.jsdelivr.net/npm/@sy-records/docsify-shiki@1/dist/index.min.js",
+    "sha256": "689bac64ef579eb7",
+    "size": 2632
+  },
+  "docsify-lightbox/lightbox.css": {
+    "url": "https://gllmar.github.io/docsify-lightbox-v5/docsify-lightbox.css",
+    "sha256": "791d014ebc1c5279",
+    "size": 1640
+  },
+  "docsify-lightbox/lightbox.js": {
+    "url": "https://gllmar.github.io/docsify-lightbox-v5/docsify-lightbox.js",
+    "sha256": "1c29f77ea641144a",
+    "size": 39088
+  },
+  "docsify-mermaid-lightbox/mermaid-lightbox.js": {
+    "url": "https://gllmar.github.io/docsify-mermaid-lightbox/docsify-mermaid-lightbox.js",
+    "sha256": "0d58dce9ec0ff9a4",
+    "size": 39487
+  },
+  "docsify-img-grid/img-grid.js": {
+    "url": "https://gllmar.github.io/docsify-img-grid/docsify-img-grid.js",
+    "sha256": "1d38eedfa31bdbbe",
+    "size": 3851
+  },
+  "docsify-img-caption/img-caption.js": {
+    "url": "https://gllmar.github.io/docsify-img-caption/docsify-img-caption.js",
+    "sha256": "b42f52cb4a814739",
+    "size": 3286
+  },
+  "docsify-sidebar-collapse/sidebar-collapse.js": {
+    "url": "https://gllmar.github.io/docsify-v5-sidebar-collapse/docsify-v5-sidebar-collapse.js",
+    "sha256": "2377bc80935da070",
+    "size": 6830
+  },
+  "docsify-repo-toolbar/repo-toolbar.js": {
+    "url": "https://gllmar.github.io/docsify-repo-toolbar/docsify-repo-toolbar.js",
+    "sha256": "74d6bff5e3b77341",
+    "size": 5046
+  },
+  "docsify-unhashtaglink/unhashtaglink.js": {
+    "url": "https://gllmar.github.io/docsify-unhashtaglink/docsify-unhashtaglink.js",
+    "sha256": "e4741d1ae4191998",
+    "size": 1542
+  },
+  "docsify-pdf-link/docsify-pdf-link.js": {
+    "url": "https://gllmar.github.io/docsify-pdf-link/docsify-pdf-link.js",
+    "sha256": "4bc3a77ba9aebde6",
+    "size": 8523
+  },
+  "docsify-pagination/pagination.min.js": {
+    "url": "https://unpkg.com/docsify-pagination/dist/docsify-pagination.min.js",
+    "sha256": "175f5c8ba6f0ebcf",
+    "size": 6594
+  },
+  "docsify-copy-code/copy-code.min.js": {
+    "url": "https://cdn.jsdelivr.net/npm/docsify-copy-code/dist/docsify-copy-code.min.js",
+    "sha256": "326d2f90cc4c8006",
+    "size": 3951
+  },
+  "docsify-videoplayer/videoplayer.js": {
+    "url": "https://gllmar.github.io/docsify-videoplayer/docsify-videoplayer.js",
+    "sha256": "abd0ee6c7731f472",
+    "size": 6982
+  },
+  "docsify-robot-md/docsify-robot-md.js": {
+    "url": "https://gllmar.github.io/docsify-robot-md/docsify-robot-md.js",
+    "sha256": "d3f49221eef52775",
+    "size": 3384
+  },
+  "docsify-remote-repo/docsify-remote-repo.js": {
+    "url": "https://gllmar.github.io/docsify-remote-repo/docsify-remote-repo.js",
+    "sha256": "51f038b1b849f9b4",
+    "size": 50264
+  },
+  "docsify-basepath-fix/docsify-basepath-fix.js": {
+    "url": "https://gllmar.github.io/docsify-basepath-fix/docsify-basepath-fix.js",
+    "sha256": "97eb0099a8d86c0e",
+    "size": 1606
+  },
+  "<root>/sw.js": {
+    "url": "https://gllmar.github.io/docsify-podcast-player/sw.js",
+    "sha256": "71ad0aa28af317a1",
+    "size": 2273
+  }
+}
