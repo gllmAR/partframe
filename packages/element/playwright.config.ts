@@ -23,7 +23,14 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium", use: { browserName: "chromium" } },
-    ...(firefox ? [{ name: "firefox", use: { browserName: "firefox" as const, launchOptions: { firefoxUserPrefs: { "webgl.disabled": false } } } }] : []),
+    ...(firefox ? [{ name: "firefox", use: { browserName: "firefox" as const, launchOptions: { firefoxUserPrefs: {
+        "webgl.disabled": false,
+        "webgl.force-enabled": true,
+        "webgl.enable-webgl2": true,
+        "webgl.forbid-software": false,
+        "webgl.out-of-process": false,
+        "gfx.webrender.software": true,
+      } } } }] : []),
   ],
   webServer: {
     command: "node packages/element/test/server.mjs",

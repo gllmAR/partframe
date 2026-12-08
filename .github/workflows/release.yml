@@ -28,7 +28,7 @@ jobs:
       - name: Install system and package dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends unzip
+          sudo apt-get install -y --no-install-recommends unzip xauth
           corepack enable
           corepack prepare pnpm@10.33.0 --activate
           pnpm install --frozen-lockfile
@@ -51,7 +51,7 @@ jobs:
           node examples/verify-parts.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
           node examples/verify-upstream.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
       - name: Run browser matrix
-        run: PF_FIREFOX=1 pnpm test:browser
+        run: xvfb-run -a env PF_FIREFOX=1 pnpm test:browser
         env:
           SOLIDCRAFT_CLI: ${{ github.workspace }}/.partframe/cli/0.58.0/solidcraft-cli
       - name: Install VSCodium
