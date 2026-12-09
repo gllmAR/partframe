@@ -96,7 +96,7 @@ Two consequences worth knowing:
   title.
 - All workflow and action files parse as YAML.
 - The same steps run inside the Woodpecker image on Docker: a real
-  `update --to 0.58.0` and `doctor` both pass there (its own README records the
+  `update --to 0.59.0` and `doctor` both pass there (its own README records the
   commands).
 
 **Not verified:** an actual GitHub Actions run of `update.yml` or

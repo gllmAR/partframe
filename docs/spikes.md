@@ -212,3 +212,28 @@ build in headless Chromium at 1400 × 900.
 partframe exposes what exists as `chrome="folded" | "minimal"` on
 `<part-frame>` (WP7): registered commands only, applied after the design opens,
 best-effort so a release without one still opens the part.
+
+## S8 — 0.58.0 → 0.59.0 update: PASS
+
+Run on 9 December 2026 on the same macOS arm64 host, from the repository itself
+(`node packages/cli/dist/cli.js update --to 0.59.0` after widening the supported
+range to `>=0.57.0 <0.60.0`):
+
+- Downloaded and verified `solidcraft-web-0.59.0.zip` (98,549,258 bytes) and
+  `solidcraft-cli-0.59.0-macos-aarch64.zip` against the release's
+  `SHA256SUMS.txt`.
+- Rebaked the three reference designs with the 0.59.0 CLI, then passed the
+  same-origin editor smoke test (the S1 API still opens a design and runs
+  commands).
+- The lock now names those two archives under `examples/site/solidcraft/0.59.0/`,
+  and the page manifest follows it — no page declares a version.
+- The full Playwright matrix passed on 0.59.0 in **both** browsers: 24/24
+  (documentation, docsify sample, baked downloads, element workflow, R10
+  stale-preview with the pinned CLI, host limits). No test was skipped or
+  weakened for the release.
+- Not re-run on 0.59.0: the VSCodium harness (recorded as unstable) and the
+  upstream example verifier. `doctor` reports no drift with the new lock.
+
+Keeping the range at `<0.59.0` would now make `partframe update --check` warn
+that upstream is newer than this release supports, which is the intended signal
+(see `update.yml`); the range was widened only after the checks above.

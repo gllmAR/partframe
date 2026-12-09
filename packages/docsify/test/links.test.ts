@@ -25,7 +25,7 @@ describe("links to mount", () => {
 
   it("carries the site's options: build, loading, chrome and baked folder", () => {
     expect(attributes("plate.sc.json", {
-      solidcraft: "solidcraft/0.58.0/",
+      solidcraft: "solidcraft/0.59.0/",
       loading: "eager",
       chrome: "minimal",
       baked: () => "out/",
@@ -33,7 +33,7 @@ describe("links to mount", () => {
       src: "https://docs.example.test/examples/parts/plate/plate.sc.json",
       mode: "configure",
       loading: "eager",
-      solidcraft: "solidcraft/0.58.0/",
+      solidcraft: "solidcraft/0.59.0/",
       chrome: "minimal",
       baked: "out/",
     });

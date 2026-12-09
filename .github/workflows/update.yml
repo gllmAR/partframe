@@ -43,16 +43,48 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm build
 
+      # A no-op day should cost a minute, not a full install and smoke test.
+      - id: check
+        name: Is there anything to do?
+        run: |
+          set -uo pipefail
+          output="$(node packages/cli/dist/cli.js update --check 2>&1)"
+          status=$?
+          echo "$output"
+          case "$status" in
+            0)
+              if grep -Eq "Update available|another platform" <<<"$output"; then
+                echo "change=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "change=false" >> "$GITHUB_OUTPUT"
+              fi
+              ;;
+            3)
+              # Upstream moved past what this partframe release supports: nothing
+              # to install, but a maintainer has to widen the range and verify it.
+              echo "::warning title=partframe: SolidCraft is newer than this release supports::$(head -1 <<<"$output")"
+              echo "change=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "partframe update --check failed with $status" >&2
+              exit "$status"
+              ;;
+          esac
+
       - name: Install Chromium for the smoke test
+        if: steps.check.outputs.change == 'true'
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Install the latest supported release and rebake
+        if: steps.check.outputs.change == 'true'
         run: node packages/cli/dist/cli.js update
 
       - name: Doctor before publishing
+        if: steps.check.outputs.change == 'true'
         run: node packages/cli/dist/cli.js doctor
 
       - name: Open one pull request with the new lock
+        if: steps.check.outputs.change == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

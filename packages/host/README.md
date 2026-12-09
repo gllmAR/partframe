@@ -1,13 +1,13 @@
 # @partframe/host
 
 Same-origin lifecycle for the unmodified SolidCraft editor build. Supports
-SolidCraft `>=0.57.0 <0.59.0`.
+SolidCraft `>=0.57.0 <0.60.0`.
 
 ```ts
 import { mountFrame } from "@partframe/host";
 const frame = mountFrame(container, {
   src: "/parts/plate/plate.sc.json",
-  solidcraftBase: "/solidcraft/0.58.0/",
+  solidcraftBase: "/solidcraft/0.59.0/",
 });
 await frame.open();
 await frame.execute("parameters.change", { name: "length", expression: "110 mm" });

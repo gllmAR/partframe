@@ -47,7 +47,7 @@ jobs:
       - name: Build packages
         run: pnpm build
       - name: Install verified SolidCraft
-        run: node packages/cli/dist/cli.js update --to 0.58.0
+        run: node packages/cli/dist/cli.js update
       - name: Rebuild recipes with the installed CLI
         run: pnpm build:parts
       - name: Generate docsh links

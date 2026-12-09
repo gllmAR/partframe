@@ -11,7 +11,7 @@ runs them, and their licences and notices stay upstream's.
 | `bracket.json` | [`examples/bracket.json`](https://github.com/tangency-labs/solidcraft/blob/main/examples/bracket.json) | 1,087 | `79dfc10932c808dc95888c5b001bdab440f7507e0c2ddcba0502cf521241785d` |
 
 - **Fetched from:** `tangency-labs/solidcraft` at commit
-  `4fffc659fa863c423ea3cf761cbdd80fe0822d9f` (SolidCraft 0.58.0, 7 December 2026).
+  `4fffc659fa863c423ea3cf761cbdd80fe0822d9f` (SolidCraft 0.59.0, 7 December 2026).
 - **Licence:** MIT OR Apache-2.0 (`LICENSES/MIT.txt`,
   `LICENSES/Apache-2.0.txt`); copyright 2026 SolidCraft contributors. See
   `ATTRIBUTION.md` in the SolidCraft repository for its third-party notices.
@@ -66,8 +66,8 @@ panel needs the comments, favourites and text units that only
 
 ## Compatibility with the pinned release
 
-The files match the `v0.58.0` tag byte-for-byte. Both build cleanly on
-**0.58.0** — `examples/parts/build.mjs` checks the version before it builds
+The files match the `v0.59.0` tag byte-for-byte. Both build cleanly on
+**0.59.0** — `examples/parts/build.mjs` checks the version before it builds
 anything, and `examples/verify-upstream.mjs` verifies these hashes, builds
 native `.sc.json` designs, evaluates them and exports the drawing sheet. The
 `SHA256SUMS.txt` of the release installed by partframe is what CI verifies (R1).

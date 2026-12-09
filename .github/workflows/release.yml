@@ -51,15 +51,20 @@ jobs:
         env:
           PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: 120000
       - name: Install verified SolidCraft
-        run: node packages/cli/dist/cli.js update --to 0.58.0
+        run: node packages/cli/dist/cli.js update
       - name: Check installation and baked drift
         run: node packages/cli/dist/cli.js doctor
+      - name: Use the installed SolidCraft everywhere below
+        run: |
+          node -e 'const {readFileSync}=require("node:fs"); const lock=JSON.parse(readFileSync("partframe.lock","utf8")); console.log(`SOLIDCRAFT_CLI=${process.cwd()}/${lock.cli}`); console.log(`PARTFRAME_WEB=${process.cwd()}/${lock.installed}`)' >> "$GITHUB_ENV"
+          test -x "$SOLIDCRAFT_CLI" || { echo "SOLIDCRAFT_CLI is not executable: $SOLIDCRAFT_CLI" >&2; exit 1; }
+          test -f "$PARTFRAME_WEB/index.html" || { echo "PARTFRAME_WEB has no index.html: $PARTFRAME_WEB" >&2; exit 1; }
       - name: Rebuild native recipes
         run: pnpm build:parts
       - name: Verify native and upstream fixtures
         run: |
-          node examples/verify-parts.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
-          node examples/verify-upstream.mjs --cli "$PWD/.partframe/cli/0.58.0/solidcraft-cli"
+          node examples/verify-parts.mjs --cli "$PWD/$(jq -r .cli partframe.lock)"
+          node examples/verify-upstream.mjs --cli "$PWD/$(jq -r .cli partframe.lock)"
       - name: Test documentation mounts
         run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/docs.spec.ts --project=chromium --grep 'mounts fences'
       - name: Test documentation Markdown links
@@ -74,12 +79,10 @@ jobs:
         run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/docsify.spec.ts --project=chromium
       - name: Test the element workflow
         run: xvfb-run -a pnpm --filter @partframe/element exec playwright test test/browser/element.spec.ts --project=chromium
-        env:
-          SOLIDCRAFT_CLI: ${{ github.workspace }}/.partframe/cli/0.58.0/solidcraft-cli
+
       - name: Run Firefox browser tests
         run: xvfb-run -a env PF_FIREFOX=1 pnpm --filter @partframe/element exec playwright test --project=firefox
-        env:
-          SOLIDCRAFT_CLI: ${{ github.workspace }}/.partframe/cli/0.58.0/solidcraft-cli
+
       - name: Verify the packaged VSIX
         run: pnpm --filter partframe-vscode test:vsix
 
@@ -104,8 +107,7 @@ jobs:
         run: xvfb-run -a pnpm --filter partframe-vscode test:integration
         env:
           CODIUM: /tmp/codium/codium
-          SOLIDCRAFT_CLI: ${{ github.workspace }}/.partframe/cli/0.58.0/solidcraft-cli
-          PARTFRAME_WEB: ${{ github.workspace }}/examples/site/solidcraft/0.58.0
+
       - name: Generate docsh links and package artifacts
         run: |
           ./docsh/docsh.sh run

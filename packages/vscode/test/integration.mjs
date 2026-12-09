@@ -16,8 +16,14 @@ import { promisify } from "node:util";
 
 const exec = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const cli = process.env.SOLIDCRAFT_CLI ?? path.resolve(root, ".partframe/cli/0.58.0/solidcraft-cli");
-const web = process.env.PARTFRAME_WEB ?? path.resolve(root, "examples/site/solidcraft/0.58.0");
+// Everything version-specific comes from the repository's lock, so a SolidCraft
+// update does not touch this file.
+const lock = JSON.parse(await readFile(path.join(root, "partframe.lock"), "utf8"));
+const version = lock.solidcraft;
+const cli = process.env.SOLIDCRAFT_CLI ?? path.resolve(root, lock.cli);
+const web = process.env.PARTFRAME_WEB ?? path.resolve(root, lock.installed);
+const { cliAssetName } = await import(new URL("../../cli/dist/upstream.js", import.meta.url).href);
+const hostCliAsset = cliAssetName(version);
 const codium = process.env.CODIUM ?? "codium";
 const nativeDesign = path.join(root, "examples/parts/plate/plate.sc.json");
 
@@ -67,18 +73,19 @@ async function runScenario({ label, designName, prepare }) {
   try {
     await mkdir(workspace, { recursive: true });
     await mkdir(driver, { recursive: true });
-    await mkdir(path.join(storage, ".partframe/cli/0.58.0"), { recursive: true });
+    await mkdir(path.join(storage, `.partframe/cli/${version}`), { recursive: true });
     await mkdir(path.join(storage, "solidcraft"), { recursive: true });
-    await symlink(web, path.join(storage, "solidcraft/0.58.0"), "dir");
-    await symlink(cli, path.join(storage, ".partframe/cli/0.58.0/solidcraft-cli"));
+    await symlink(web, path.join(storage, `solidcraft/${version}`), "dir");
+    await symlink(cli, path.join(storage, `.partframe/cli/${version}/solidcraft-cli`));
     await writeFile(path.join(storage, "partframe.json"), JSON.stringify({ parts: [], webRoot: ".", solidcraftDir: "solidcraft/", bakedDir: "out/", channel: "stable", allowOrigins: ["self"] }));
+    const webAsset = lock.files.find(file => file.name.startsWith("solidcraft-web-"));
+    const cliAsset = lock.files.find(file => file.name.startsWith("solidcraft-cli-"));
     await writeFile(path.join(storage, "partframe.lock"), JSON.stringify({
-      schema: "partframe.lock/1", solidcraft: "0.58.0", channel: "stable",
-      installed: "solidcraft/0.58.0/", cli: ".partframe/cli/0.58.0/solidcraft-cli",
-      files: [
-        { name: "solidcraft-web-0.58.0.zip", sha256: "dbe8ce5a5e09e1f4cb52e49ffbeee5b8b429dcf7070f5f9acb90fe9b677eecbf" },
-        { name: "solidcraft-cli-0.58.0-macos-aarch64.zip", sha256: "269f2a52c7649265e405808f4be9ecfb0120cf4799d97efbcc94f9076047cf63" },
-      ],
+      schema: "partframe.lock/1", solidcraft: version, channel: "stable",
+      installed: `solidcraft/${version}/`, cli: `.partframe/cli/${version}/solidcraft-cli`,
+      // The CLI archive is this host's (the locked one may be another OS's); its
+      // version and platform are what the extension checks before re-installing.
+      files: [webAsset, { name: hostCliAsset, sha256: cliAsset?.sha256 ?? "" }].filter(Boolean),
     }));
     await prepare(design);
     const before = sha256(await readFile(design));

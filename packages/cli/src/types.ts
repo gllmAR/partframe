@@ -78,5 +78,5 @@ export const DEFAULT_CONFIG: ProjectConfig = {
   allowOrigins: ["self"],
 };
 
-export const SUPPORTED_SOLIDCRAFT_RANGE = ">=0.57.0 <0.59.0";
+export const SUPPORTED_SOLIDCRAFT_RANGE = ">=0.57.0 <0.60.0";
 export const MAX_DESIGN_BYTES = 16 * 1024 * 1024;

@@ -10,7 +10,7 @@ it("validates a complete manifest against partframe.manifest/1", async () => {
   const validate = new Ajv({ allErrors: true, strict: true }).compile(schema);
   const manifest = {
     schema: "partframe.manifest/1",
-    solidcraft: "0.58.0",
+    solidcraft: "0.59.0",
     source: { path: "part.sc.json", sha256: "a".repeat(64), linked: { "part.scdwg": "b".repeat(64) } },
     panel: {
       source: "config-table",

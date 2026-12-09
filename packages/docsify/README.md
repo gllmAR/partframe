@@ -1,7 +1,7 @@
 # docsify-partframe
 
 One classic script include for Docsify 5. Supports SolidCraft
-`>=0.57.0 <0.59.0`.
+`>=0.57.0 <0.60.0`.
 
 ```html
 <script src="packages/docsify/dist/index.js"></script>

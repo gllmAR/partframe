@@ -68,7 +68,7 @@ research only, not new features.
 - The workflow and repository settings deploy only the custom artifact.
 - These URLs return 200 on the deployed site:
   `/partframe.web.json`, `/packages/docsify/dist/index.js`,
-  `/examples/site/solidcraft/0.58.0/index.html`, and
+  `/examples/site/solidcraft/0.59.0/index.html`, and
   `/examples/parts/plate/plate.sc.json`.
 - A production browser check finds `customElements.get("part-frame")` and opens
   the plate configurator on `Small`.

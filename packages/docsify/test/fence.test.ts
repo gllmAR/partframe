@@ -6,8 +6,8 @@ import { renderFence, substituteFences } from "../src/fence.js";
 
 describe("renderFence", () => {
   it("mounts the element with the fence's allow-listed attributes", () => {
-    const html = renderFence('src=parts/plate.sc.json solidcraft=examples/site/solidcraft/0.58.0/ baked=parts/out/ preset="Small" params="length width" loading=visible mode=configure id=plate');
-    expect(html).toBe('<part-frame src="parts/plate.sc.json" solidcraft="examples/site/solidcraft/0.58.0/" baked="parts/out/" preset="Small" params="length width" loading="visible" mode="configure" id="plate"></part-frame>');
+    const html = renderFence('src=parts/plate.sc.json solidcraft=examples/site/solidcraft/0.59.0/ baked=parts/out/ preset="Small" params="length width" loading=visible mode=configure id=plate');
+    expect(html).toBe('<part-frame src="parts/plate.sc.json" solidcraft="examples/site/solidcraft/0.59.0/" baked="parts/out/" preset="Small" params="length width" loading="visible" mode="configure" id="plate"></part-frame>');
   });
 
   it("passes the view options a viewing page needs", () => {

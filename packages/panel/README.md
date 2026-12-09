@@ -2,7 +2,7 @@
 
 Builds native controls from `parameters.list`, `config.table`, and
 `config.rules`; no partframe-specific parameter schema. Supports SolidCraft
-`>=0.57.0 <0.59.0`.
+`>=0.57.0 <0.60.0`.
 
 - configuration columns, favourites, then all-user fallbacks;
 - ranges, allowed choices, text values and unit-aware expressions;

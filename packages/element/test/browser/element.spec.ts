@@ -116,7 +116,7 @@ test("stale baked preview is skipped after SolidCraft changes the design", async
   await mkdir(fixture, { recursive: true });
   await cp(path.join(root, "examples/parts/plate/plate.sc.json"), path.join(fixture, "plate.sc.json"));
   await cp(path.join(root, "examples/parts/plate/out"), path.join(fixture, "out"), { recursive: true });
-  const html = `<html><head><base href="${testInfo.project.use.baseURL ?? "http://127.0.0.1:4173"}/"></head><body><part-frame id="stale" src="/packages/element/test-output/stale/plate.sc.json" baked="/packages/element/test-output/stale/out/" solidcraft="/examples/site/solidcraft/0.58.0/" loading="interaction"></part-frame><script type="module" src="/packages/element/dist/index.js"></script></body></html>`;
+  const html = `<html><head><base href="${testInfo.project.use.baseURL ?? "http://127.0.0.1:4173"}/"></head><body><part-frame id="stale" src="/packages/element/test-output/stale/plate.sc.json" baked="/packages/element/test-output/stale/out/" solidcraft="/examples/site/solidcraft/0.59.0/" loading="interaction"></part-frame><script type="module" src="/packages/element/dist/index.js"></script></body></html>`;
   await writeFile(path.join(fixture, "index.html"), html);
   await page.goto("/packages/element/test-output/stale/", { waitUntil: "domcontentloaded" });
   await expect(page.locator("part-frame#stale model-viewer[data-partframe-preview]")).toHaveCount(1, { timeout: 300_000 });
@@ -136,9 +136,9 @@ test("host enforces origin and size limits before mounting", async ({ page }) =>
     const { mountFrame } = await import("/packages/host/dist/index.js");
     const codes: string[] = [];
     for (const options of [
-      { src: "https://example.com/part.sc.json", solidcraftBase: "/examples/site/solidcraft/0.58.0/" },
+      { src: "https://example.com/part.sc.json", solidcraftBase: "/examples/site/solidcraft/0.59.0/" },
       { src: "/examples/parts/plate/plate.sc.json", solidcraftBase: "https://example.com/" },
-      { src: "/examples/parts/plate/plate.sc.json", solidcraftBase: "/examples/site/solidcraft/0.58.0/", maxBytes: 10 },
+      { src: "/examples/parts/plate/plate.sc.json", solidcraftBase: "/examples/site/solidcraft/0.59.0/", maxBytes: 10 },
     ]) {
       try {
         const frame = mountFrame(document.createElement("div"), options);

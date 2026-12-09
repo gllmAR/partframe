@@ -82,12 +82,12 @@ pnpm test
 SOLIDCRAFT_CLI=/path/to/solidcraft-cli pnpm build:parts
 node examples/verify-parts.mjs --cli /path/to/solidcraft-cli
 node examples/verify-upstream.mjs --cli /path/to/solidcraft-cli
-node packages/cli/dist/cli.js update --to 0.58.0
+node packages/cli/dist/cli.js update --to 0.59.0
 node packages/cli/dist/cli.js doctor
 PF_FIREFOX=1 pnpm test:browser
 pnpm --filter partframe-vscode package
 SOLIDCRAFT_CLI=/path/to/solidcraft-cli \
-PARTFRAME_WEB=examples/site/solidcraft/0.58.0 \
+PARTFRAME_WEB=examples/site/solidcraft/0.59.0 \
   pnpm --filter partframe-vscode test:integration
 reuse lint
 ./docsh/docsh.sh run

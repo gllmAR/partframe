@@ -11,7 +11,7 @@ sources and distribution.
 
 | Area | Verified |
 | --- | --- |
-| WP0 | S1–S6 passed with released, checksummed SolidCraft 0.57.0 and the 0.58.0 update |
+| WP0 | S1–S6 passed with released, checksummed SolidCraft 0.57.0 and the 0.59.0 update |
 | CLI | Transactional update, checksum fault rollback, failed-smoke rollback, bake, manifest schema, doctor |
 | Native format | Three native `.sc.json` designs pass CLI read/save/reopen and metadata/geometry comparisons |
 | Upstream examples | Both copied SolidCraft examples pass checksum/build/eval; upstream drawing exports SVG/PDF |
@@ -139,7 +139,7 @@ The Woodpecker image is kept for Codeberg mirrors, as the SDD targets both:
 - ~~Provide the bake image and scheduled update job described in WP10~~ — the
   image is `woodpecker/Dockerfile` with one entrypoint for `bake`, `update` and
   `doctor` (`woodpecker/entrypoint.sh`, settings as `PLUGIN_*`). Verified in the
-  built image on Docker 29.5 (`linux/arm64`): a full `update --to 0.58.0` that
+  built image on Docker 29.5 (`linux/arm64`): a full `update --to 0.59.0` that
   downloaded and checksum-verified both Linux archives, rebaked the three
   designs and passed the editor-embed smoke test; `bake` reported three designs;
   `doctor` found no drift; and both dispatch paths (`PLUGIN_STEP`, positional
@@ -170,10 +170,10 @@ pnpm test
 SOLIDCRAFT_CLI=/path/to/solidcraft-cli pnpm build:parts
 node examples/verify-parts.mjs --cli /path/to/solidcraft-cli
 node examples/verify-upstream.mjs --cli /path/to/solidcraft-cli
-node packages/cli/dist/cli.js update --to 0.58.0
+node packages/cli/dist/cli.js update --to 0.59.0
 node packages/cli/dist/cli.js doctor
 PF_FIREFOX=1 pnpm test:browser
-SOLIDCRAFT_CLI=/path/to/solidcraft-cli PARTFRAME_WEB=examples/site/solidcraft/0.58.0 \
+SOLIDCRAFT_CLI=/path/to/solidcraft-cli PARTFRAME_WEB=examples/site/solidcraft/0.59.0 \
   pnpm --filter partframe-vscode test:integration
 ./docsh/docsh.sh run
 ```

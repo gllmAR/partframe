@@ -1,7 +1,7 @@
 # partframe VSCodium extension
 
 Native SolidCraft custom editor for VSCodium / VS Code 1.100+ and SolidCraft
-`>=0.57.0 <0.59.0`.
+`>=0.57.0 <0.60.0`.
 
 - `.sc.json` and `.sc` custom editor (`partframe.design`);
 - verified web build and CLI in global storage on first use;

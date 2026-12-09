@@ -9,7 +9,7 @@ import { doctorProject } from "../src/doctor.js";
 
 async function project(lock: unknown): Promise<string> {
   const cwd = await mkdtemp(path.join(tmpdir(), "partframe-doctor-"));
-  await mkdir(path.join(cwd, "docs/solidcraft/0.58.0"), { recursive: true });
+  await mkdir(path.join(cwd, "docs/solidcraft/0.59.0"), { recursive: true });
   await mkdir(path.join(cwd, "parts"), { recursive: true });
   await writeFile(path.join(cwd, "partframe.json"), JSON.stringify({
     parts: ["parts/**/*.sc.json"],
@@ -19,8 +19,8 @@ async function project(lock: unknown): Promise<string> {
     channel: "stable",
     allowOrigins: ["self"],
   }));
-  const installed = path.join(cwd, "docs/solidcraft/0.58.0");
-  await writeFile(path.join(installed, "build.json"), JSON.stringify({ version: "0.58.0", files: [] }));
+  const installed = path.join(cwd, "docs/solidcraft/0.59.0");
+  await writeFile(path.join(installed, "build.json"), JSON.stringify({ version: "0.59.0", files: [] }));
   for (const notice of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "THIRD-PARTY-LICENSES.txt"]) {
     await writeFile(path.join(installed, notice), "test fixture");
   }
@@ -31,18 +31,18 @@ async function project(lock: unknown): Promise<string> {
 function lock(cliArchive: string) {
   return {
     schema: "partframe.lock/1",
-    solidcraft: "0.58.0",
+    solidcraft: "0.59.0",
     channel: "stable",
-    installed: "docs/solidcraft/0.58.0/",
-    cli: ".partframe/cli/0.58.0/solidcraft-cli",
-    files: [{ name: "solidcraft-web-0.58.0.zip", sha256: "a".repeat(64) }, { name: cliArchive, sha256: "a".repeat(64) }],
+    installed: "docs/solidcraft/0.59.0/",
+    cli: ".partframe/cli/0.59.0/solidcraft-cli",
+    files: [{ name: "solidcraft-web-0.59.0.zip", sha256: "a".repeat(64) }, { name: cliArchive, sha256: "a".repeat(64) }],
   };
 }
 
 describe("doctor platform drift", () => {
   it("names a lock written on another platform and does not claim health", async () => {
     const foreign = process.platform === "win32" ? "linux-x86_64.tar.gz" : "windows-x64.zip";
-    const report = await doctorProject(await project(lock(`solidcraft-cli-0.58.0-${foreign}`)));
+    const report = await doctorProject(await project(lock(`solidcraft-cli-0.59.0-${foreign}`)));
     expect(report.issues.join("\n")).toMatch(/CLI platform drift: the lock records .+, but this host is \w+/);
     expect(report.issues.join("\n")).toMatch(/run partframe update/);
     expect(report.messages).not.toContain("No drift or stale baked assets found");
@@ -50,7 +50,7 @@ describe("doctor platform drift", () => {
 
   it("accepts a lock whose CLI archive is the host's", async () => {
     const host = process.platform === "darwin" ? "macos-universal.zip" : process.platform === "win32" ? "windows-x64.zip" : "linux-x86_64.tar.gz";
-    const report = await doctorProject(await project(lock(`solidcraft-cli-0.58.0-${host}`)));
+    const report = await doctorProject(await project(lock(`solidcraft-cli-0.59.0-${host}`)));
     expect(report.issues.join("\n")).not.toMatch(/CLI platform drift/);
   });
 });

@@ -1,7 +1,7 @@
 # @partframe/element
 
 The `<part-frame>` configurator, bundled with its GLB preview renderer.
-Supports SolidCraft `>=0.57.0 <0.59.0`.
+Supports SolidCraft `>=0.57.0 <0.60.0`.
 
 ```html
 <script type="module" src="packages/element/dist/index.js"></script>

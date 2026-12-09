@@ -60,7 +60,7 @@ file; do not independently hand-edit both the design and its old recipe.
 | `standoff` | M3, M4, M5 | allowed bores and height range | `thread` text parameter | — |
 | `bracket` | Plain, Gusseted | width range | gusset suppression, `arm_measured` driven readout | linked `.scdwg`, three dimensions |
 
-Default volumes on SolidCraft 0.58.0 are 94,115.0 mm³, 687.2 mm³, and
+Default volumes on SolidCraft 0.59.0 are 94,115.0 mm³, 687.2 mm³, and
 28,265.3 mm³ respectively. Compare those values, not screenshots, when
 checking regressions.
 

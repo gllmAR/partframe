@@ -49,7 +49,7 @@ embed keeps a download link.
 
 Nothing else is configured per site. `partframe update` writes
 `partframe.web.json` beside the pages (`{"schema": "partframe.web/1",
-"solidcraft": "0.58.0", "base": "solidcraft/0.58.0/", "baked": "out/"}`), and
+"solidcraft": "0.59.0", "base": "solidcraft/0.59.0/", "baked": "out/"}`), and
 the element, the plugin, `doctor` and the bake step all read that one record.
 Without it a page still works: the web build is looked for at `solidcraft/`
 beside the page, and every design's previews at its own `out/`. Fences and
@@ -83,7 +83,7 @@ They are not advertised as complete. See the
 
 ```sh
 npx partframe init
-npx partframe update --to 0.58.0
+npx partframe update --to 0.59.0
 npx partframe bake
 npx partframe doctor
 ```
@@ -106,7 +106,7 @@ SOLIDCRAFT_CLI=/path/to/solidcraft-cli pnpm build:parts
 node examples/verify-parts.mjs --cli /path/to/solidcraft-cli
 node scripts/verify-packages.mjs
 node examples/verify-upstream.mjs --cli /path/to/solidcraft-cli
-node packages/cli/dist/cli.js update --to 0.58.0
+node packages/cli/dist/cli.js update --to 0.59.0
 node packages/cli/dist/cli.js doctor
 PARTFRAME_CHROMIUM=/path/to/chromium pnpm test:browser
 reuse lint

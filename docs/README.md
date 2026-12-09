@@ -147,7 +147,7 @@ until a reader asks for it.
    also bundles the element and its panel;
 2. a design under `examples/parts/` (`pnpm build:parts`);
 3. `partframe.web.json`, the self-hosted web build and the baked folders —
-   all written by `npx partframe update --to 0.58.0` (or the CI steps in
+   all written by `npx partframe update --to 0.59.0` (or the CI steps in
    `.github/workflows/pages.yml`). Without the manifest the element falls back
    to `solidcraft/` beside the page, and to each design's `out/`.
 

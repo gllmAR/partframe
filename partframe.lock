@@ -1,17 +1,17 @@
 {
   "schema": "partframe.lock/1",
-  "solidcraft": "0.58.0",
+  "solidcraft": "0.59.0",
   "channel": "stable",
-  "installed": "examples/site/solidcraft/0.58.0/",
-  "cli": ".partframe/cli/0.58.0/solidcraft-cli",
+  "installed": "examples/site/solidcraft/0.59.0/",
+  "cli": ".partframe/cli/0.59.0/solidcraft-cli",
   "files": [
     {
-      "name": "solidcraft-web-0.58.0.zip",
-      "sha256": "dbe8ce5a5e09e1f4cb52e49ffbeee5b8b429dcf7070f5f9acb90fe9b677eecbf"
+      "name": "solidcraft-web-0.59.0.zip",
+      "sha256": "44b24a9e6d0510c475bbf8324a6b7ac2ab17d910e1a7c5f1f698a9c00ff484e8"
     },
     {
-      "name": "solidcraft-cli-0.58.0-macos-aarch64.zip",
-      "sha256": "269f2a52c7649265e405808f4be9ecfb0120cf4799d97efbcc94f9076047cf63"
+      "name": "solidcraft-cli-0.59.0-macos-aarch64.zip",
+      "sha256": "b6de42a87db6daa3e1b1343b832424361f735aecf716327787650feead848990"
     }
   ]
 }
