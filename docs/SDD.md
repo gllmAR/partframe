@@ -353,7 +353,7 @@ export function buildPanelModel(params: unknown, table: unknown, rules: unknown)
 
 | Command | Does | Exit codes |
 | --- | --- | --- |
-| `init` | Writes `partframe.json`, a Woodpecker file and `.gitattributes`, then runs `update` and `bake` | 0, 1 |
+| `init` | Writes `partframe.json`, a GitHub Actions workflow that calls the reusable bake workflow, and `.gitattributes`, then runs `update` and `bake` | 0, 1 |
 | `update [--check] [--to <v>] [--channel stable\|edge]` | The all-or-nothing update described under Packaging | 0 ok, 1 failure, 2 checksum mismatch, 3 version outside the supported range |
 | `bake [paths…]` | Writes the baked folder and `manifest.json` for each design | 0, 1 |
 | `doctor` | Prints versions in use, drift from the lock, stale baked assets | 0 healthy, 1 drift found |

@@ -31,7 +31,9 @@ jobs:
       artifact-name: baked
 ```
 
-Or call the action directly when the workflow needs more control:
+`npx partframe init` writes exactly that workflow (`.github/workflows/partframe.yml`)
+unless one already exists; add the action call yourself when the workflow needs
+more control:
 
 ```yaml
       - uses: actions/checkout@v4

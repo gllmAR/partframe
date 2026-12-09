@@ -112,7 +112,9 @@ Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
 GitHub is the shipping CI (see [`ci.md`](ci.md)): `.github/workflows/update.yml`
 is the R9 loop (scheduled `update` + `doctor` + one pull request) and
 `.github/workflows/partframe-site.yml` with `.github/actions/partframe` bakes a
-site repository's designs. Its action command path and pull-request step are
+site repository's designs, and `partframe init` writes a workflow that calls it
+(covered by `packages/cli/test/init.test.ts`, which also proves the command keeps
+an existing workflow, config and `.gitattributes` untouched). Its action command path and pull-request step are
 verified in a probe; an actual Actions run is not, and the Pages/Jekyll race
 stays P0.1.
 
