@@ -38,16 +38,27 @@ function siteManifest(): Promise<WebManifest | undefined> {
 const STYLE = `
 :host { display:block; min-height:320px; color:var(--pf-ink,#20242a); background:var(--pf-bg,#fff); font:14px/1.4 system-ui,sans-serif; }
 * { box-sizing:border-box; }
-.pf-shell { display:grid; grid-template-rows:minmax(260px,1fr) auto; min-height:320px; border:1px solid #ccd1d8; border-radius:8px; overflow:hidden; }
-.pf-stage { position:relative; min-height:260px; background:#f4f5f7; }
+.pf-shell { display:grid; grid-template-rows:minmax(260px,1fr) auto; min-height:320px; border:1px solid #d7dbe1; border-radius:12px; overflow:hidden; background:var(--pf-bg,#fff); box-shadow:0 1px 2px rgba(16,24,40,.06), 0 8px 24px -12px rgba(16,24,40,.18); }
+.pf-stage { position:relative; min-height:260px; background:linear-gradient(180deg,#f7f8fa,#eceef2); }
 .pf-frame { position:absolute; inset:0; }
-.pf-placeholder { position:absolute; inset:0; display:grid; place-items:center; padding:2rem; text-align:center; color:#68707b; }
+/* The preview is the viewer: the overlay never covers it, only its chip does. */
+.pf-placeholder { position:absolute; inset:auto .7rem .7rem auto; display:flex; align-items:center; pointer-events:none; }
 .pf-placeholder[hidden] { display:none; }
+.pf-open { pointer-events:auto; display:inline-flex; align-items:center; gap:.4rem; padding:.4rem .7rem; border:1px solid #cbd2da; border-radius:999px; background:rgba(255,255,255,.94); color:#20242a; font:600 .78rem/1 system-ui,sans-serif; letter-spacing:.01em; cursor:pointer; box-shadow:0 1px 2px rgba(16,24,40,.12); backdrop-filter:blur(6px); }
+.pf-open:hover { background:#fff; border-color:#a9b3bf; }
+.pf-open:focus-visible { outline:2px solid #cc3333; outline-offset:2px; }
+.pf-open[disabled] { cursor:progress; color:#68707b; }
+.pf-open svg { width:15px; height:15px; flex:none; }
+.pf-spinner { width:13px; height:13px; border:2px solid #c3c9d1; border-top-color:#68707b; border-radius:50%; animation:pf-spin .8s linear infinite; }
+@keyframes pf-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pf-spinner { animation-duration:2.4s; } }
 .pf-preview { position:absolute; inset:0; width:100%; height:100%; }
-.pf-toolbar { display:flex; gap:.5rem; align-items:center; padding:.5rem .75rem; border-top:1px solid #e0e3e8; }
+.pf-toolbar { display:flex; gap:.5rem; align-items:center; padding:.5rem .75rem; border-top:1px solid #e6e9ee; background:var(--pf-bg,#fff); }
+:host([mode="view"]) .pf-commit { display:none; }
 button, input, select { font:inherit; }
-button { border:1px solid #b7bdc7; border-radius:5px; padding:.35rem .65rem; background:#fff; cursor:pointer; }
-button:hover { background:#f0f2f5; }
+button { border:1px solid #b7bdc7; border-radius:999px; padding:.35rem .8rem; background:#fff; color:inherit; cursor:pointer; }
+button:hover { background:#f4f5f7; }
+button:focus-visible { outline:2px solid #cc3333; outline-offset:2px; }
 .pf-panel { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:.65rem .9rem; padding:.75rem; }
 .pf-preset, .pf-parameter { display:grid; gap:.3rem; align-content:start; }
 .pf-parameter-label { font-weight:600; }
@@ -59,8 +70,10 @@ button:hover { background:#f0f2f5; }
 .pf-control-error, .pf-panel-error, .pf-error { color:#b3261e; font-size:.85rem; }
 .pf-readouts { display:grid; grid-template-columns:auto 1fr; gap:.2rem .6rem; margin:0; }
 .pf-readouts dt { font-weight:600; }.pf-readouts dd { margin:0; }
-.pf-status { margin-left:auto; color:#68707b; font-size:.85rem; }
-@media (prefers-color-scheme:dark) { :host { --pf-ink:#e7e9ed; --pf-bg:#202226; } .pf-stage { background:#2c2f34; } button,.pf-input input[type=text],select { background:#292c31; color:inherit; } }
+.pf-status { margin-left:auto; display:inline-flex; align-items:center; gap:.35rem; color:#68707b; font-size:.8rem; }
+.pf-status::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.55; }
+.pf-status.pf-status-error { color:#b3261e; }
+@media (prefers-color-scheme:dark) { :host { --pf-ink:#e7e9ed; --pf-bg:#202226; } .pf-stage { background:linear-gradient(180deg,#2b2e33,#22252a); } button,.pf-input input[type=text],select { background:#292c31; color:inherit; } .pf-open { background:rgba(41,44,49,.94); border-color:#3b4047; color:#e7e9ed; } .pf-open:hover { background:#2f333a; border-color:#4b515a; } .pf-spinner { border-color:#4b515a; border-top-color:#c3c9d1; } }
 `;
 
 function object(value: unknown): Record<string, unknown> {
@@ -127,9 +140,10 @@ export class PartFrameElement extends HTMLElement {
   connectedCallback(): void {
     if (this.connected) return;
     this.connected = true;
-    this.root.innerHTML = `<style>${STYLE}</style><div class="pf-shell"><div class="pf-stage"><div class="pf-preview-slot"></div><div class="pf-frame"></div><div class="pf-placeholder">SolidCraft loads when this part is visible.</div></div><div class="pf-panel-slot"></div><div class="pf-toolbar"><button type="button" class="pf-commit">Commit</button><button type="button" class="pf-export">Export STEP</button><span class="pf-status" role="status"></span></div></div>`;
+    this.root.innerHTML = `<style>${STYLE}</style><div class="pf-shell"><div class="pf-stage"><div class="pf-preview-slot"></div><div class="pf-frame"></div><div class="pf-placeholder"><button class="pf-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.6 3.2 7v10L12 21.4 20.8 17V7L12 2.6Zm0 2.3 6.5 3.3L12 11.5 5.5 8.2 12 4.9ZM5.3 10.2l5.6 2.8v5.9l-5.6-2.8v-5.9Zm7.8 8.7v-5.9l5.6-2.8v5.9l-5.6 2.8Z"/></svg><span class="pf-open-label">Open in SolidCraft</span></button></div></div><div class="pf-panel-slot"></div><div class="pf-toolbar"><button type="button" class="pf-commit">Commit</button><button type="button" class="pf-export">Export STEP</button><span class="pf-status" role="status" aria-live="polite"></span></div></div>`;
     this.root.querySelector<HTMLButtonElement>(".pf-commit")!.addEventListener("click", () => void this.commit().catch(() => {}));
     this.root.querySelector<HTMLButtonElement>(".pf-export")!.addEventListener("click", () => void this.exportFile("step").catch(() => {}));
+    this.root.querySelector<HTMLButtonElement>(".pf-open")!.addEventListener("click", () => void this.load().catch(() => {}));
     if (this.getAttribute("mode") === "view") this.root.querySelector<HTMLElement>(".pf-panel-slot")!.hidden = true;
     this.configureLoading();
   }
@@ -188,19 +202,19 @@ export class PartFrameElement extends HTMLElement {
       this.fail(new HostError("INVALID_LOADING", `Unknown loading mode ${mode}`));
       return;
     }
-    if (!["full", "folded", "minimal"].includes(this.getAttribute("chrome") ?? "full")) {
-      this.fail(new HostError("INVALID_CHROME", `Unknown chrome mode ${this.getAttribute("chrome")}; use full, folded or minimal`));
+    const chrome = this.getAttribute("chrome");
+    if (chrome !== null && !["full", "folded", "minimal"].includes(chrome)) {
+      this.fail(new HostError("INVALID_CHROME", `Unknown chrome mode ${chrome}; use full, folded or minimal`));
       return;
     }
-    if (mode === "eager") queueMicrotask(() => this.load());
-    else if (mode === "interaction") {
-      const placeholder = this.root.querySelector<HTMLElement>(".pf-placeholder")!;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = "Load SolidCraft";
-      button.addEventListener("click", () => this.load());
-      placeholder.replaceChildren(button);
+    if (mode === "eager") {
+      this.chip("Loading SolidCraft…", true);
+      queueMicrotask(() => this.load());
+    } else if (mode === "interaction") {
+      this.chip("Open in SolidCraft", false);
+      this.status("Preview");
     } else {
+      this.chip("Loading SolidCraft…", true);
       this.observer = new IntersectionObserver(entries => {
         if (entries.some(entry => entry.isIntersecting)) {
           this.observer?.disconnect();
@@ -263,7 +277,7 @@ export class PartFrameElement extends HTMLElement {
    * Cosmetic only: a release that lacks a command still opens the design.
    */
   private async applyChrome(): Promise<void> {
-    const chrome = (this.getAttribute("chrome") ?? "full").toLowerCase();
+    const chrome = this.chromeMode();
     if (!this.frame || chrome === "full") return;
     try {
       await this.frame.execute("view.ribbon_tabs_only", { on: true });
@@ -272,6 +286,13 @@ export class PartFrameElement extends HTMLElement {
         await this.frame.execute(command, { visible: false });
       }
     } catch { /* The view is still usable with the default chrome. */ }
+  }
+
+  /** `folded` unless a page says otherwise; a viewer starts with no panels. */
+  private chromeMode(): "full" | "folded" | "minimal" {
+    const explicit = this.getAttribute("chrome")?.toLowerCase();
+    if (explicit === "full" || explicit === "folded" || explicit === "minimal") return explicit;
+    return this.getAttribute("mode") === "view" ? "minimal" : "folded";
   }
 
   private async refreshModel(): Promise<void> {
@@ -420,9 +441,31 @@ export class PartFrameElement extends HTMLElement {
     return result;
   }
 
-  private status(message: string): void {
+  /** The one control over the preview: open SolidCraft, or say it is loading. */
+  private chip(label: string, busy: boolean): void {
+    const placeholder = this.root.querySelector<HTMLElement>(".pf-placeholder")!;
+    const button = this.root.querySelector<HTMLButtonElement>(".pf-open")!;
+    const text = button.querySelector<HTMLElement>(".pf-open-label")!;
+    placeholder.hidden = false;
+    button.disabled = busy;
+    button.setAttribute("aria-label", busy ? label : `${label}: ${this.getAttribute("src") ?? "this part"}`);
+    text.textContent = label;
+    const icon = button.querySelector<SVGElement>("svg");
+    if (icon) icon.style.display = busy ? "none" : "";
+    let spinner = button.querySelector<HTMLElement>(".pf-spinner");
+    if (busy && !spinner) {
+      spinner = document.createElement("span");
+      spinner.className = "pf-spinner";
+      spinner.setAttribute("aria-hidden", "true");
+      button.prepend(spinner);
+    } else if (!busy && spinner) spinner.remove();
+  }
+
+  private status(message: string, kind: "ok" | "error" = "ok"): void {
     const status = this.root.querySelector<HTMLElement>(".pf-status");
-    if (status) status.textContent = message;
+    if (!status) return;
+    status.textContent = message;
+    status.classList.toggle("pf-status-error", kind === "error");
   }
   private emit(type: string, detail: unknown): void { this.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true })); }
   private fail(error: unknown): void {
@@ -432,7 +475,8 @@ export class PartFrameElement extends HTMLElement {
       this.panel.update(narrowed, { ...(this.currentRow ? { row: this.currentRow } : {}), modified: this.modified });
     }
     this.panel?.setError(detail.message, detail.parameter);
-    this.status(detail.message);
+    this.status(detail.message, "error");
+    if (!this.fullModel) this.chip("Retry SolidCraft", false);
     this.emit("pf-error", detail);
   }
 
@@ -466,9 +510,13 @@ export class PartFrameElement extends HTMLElement {
     viewer.setAttribute("src", new URL(asset, manifestUrl).href);
     viewer.setAttribute("camera-controls", "");
     viewer.setAttribute("interaction-prompt", "none");
+    viewer.setAttribute("camera-orbit", "35deg 65deg auto");
+    viewer.setAttribute("shadow-intensity", "0.4");
+    viewer.setAttribute("exposure", "1");
     viewer.setAttribute("data-partframe-preview", "");
     viewer.className = "pf-preview";
     this.root.querySelector<HTMLElement>(".pf-preview-slot")!.replaceChildren(viewer);
+    if (!this.frame) this.status("Preview");
   }
 }
 

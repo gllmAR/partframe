@@ -40,7 +40,16 @@ test("complete element workflow on two elements", async ({ page }) => {
   await expect.poll(async () => (await eventRecords(page)).some(event => event.type === "pf-ready" && event.id === "plate"), { timeout: 300_000 }).toBe(true);
   await expect(page.locator("part-frame#plate iframe[data-partframe-solidcraft]")).toHaveCount(1);
   await expect(page.locator("part-frame#bracket iframe[data-partframe-solidcraft]")).toHaveCount(0);
-  await expect(page.locator("part-frame#bracket button", { hasText: "Load SolidCraft" })).toBeVisible();
+  // The preview stays the viewer: a small chip opens SolidCraft, it does not
+  // cover the model or block orbiting.
+  const chip = page.locator("part-frame#bracket .pf-open");
+  await expect(chip).toBeVisible();
+  await expect(chip).toHaveText(/Open in SolidCraft/);
+  const preview = page.locator("part-frame#bracket model-viewer[data-partframe-preview]");
+  await expect(preview).toHaveCount(1);
+  await expect(preview).toHaveAttribute("camera-controls", "");
+  const box = await chip.boundingBox();
+  expect(box?.width ?? 0).toBeLessThan(260);
 
   const length = page.locator("part-frame#plate input[name='length']");
   await length.fill("120 mm");
@@ -57,7 +66,7 @@ test("complete element workflow on two elements", async ({ page }) => {
   await expect.poll(async () => (await eventRecords(page)).some(event => event.type === "pf-error" && event.id === "plate" && event.detail.code === "OUT_OF_RANGE")).toBe(true);
   await expect(length).toHaveValue("70 mm");
 
-  await page.locator("part-frame#bracket button", { hasText: "Load SolidCraft" }).click();
+  await page.locator("part-frame#bracket .pf-open").click();
   await expect.poll(async () => (await eventRecords(page)).some(event => event.type === "pf-ready" && event.id === "bracket"), { timeout: 300_000 }).toBe(true);
 
   // chrome="minimal": the ribbon is folded to its tab row (no section handles)

@@ -41,6 +41,12 @@ new value against the rule before it is sent, and the configured state lands in
 this page's URL. `params` narrows the panel to four controls; `preset` starts on
 one row.
 
+Until SolidCraft opens, the baked preview is the viewer: drag to orbit, scroll
+or pinch to zoom, and the small chip in the corner opens the editor. The ribbon
+starts folded — `chrome` defaults to `folded`, and a `mode="view"` element
+starts with `minimal` (tabs only, no Browser or History) — so a page shows the
+model, not a toolbar.
+
 Loading is on visibility (`loading="visible"`) so the 95 MB web build is fetched
 only when the part scrolls into view. `loading="interaction"` waits for a click
 instead, which is what a page with many parts should use:
@@ -71,7 +77,7 @@ drops anything else.
 | `params` | Space-separated parameter names to show | all exposed parameters |
 | `loading` | `visible`, `eager`, `interaction` | `visible` |
 | `mode` | `configure`, `view` | `configure` |
-| `chrome` | `full`, `folded`, `minimal` | `full` |
+| `chrome` | `full`, `folded`, `minimal` | `folded`, and `minimal` in `view` mode |
 | `id` | Namespace for URL state | `part` |
 
 Quote values containing spaces (`preset="VESA 100"`, `params="length width"`);

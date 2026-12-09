@@ -276,7 +276,7 @@ These contracts are what agents implement and test against. S1 confirmed the Sol
 | `params` | Space-separated parameter names to show | all exposed parameters |
 | `loading` | `visible`, `eager`, `interaction` | `visible` |
 | `mode` | `configure` (panel + viewport), `view` (viewport only) | `configure` |
-| `chrome` | `full`, `folded` (ribbon tabs only), `minimal` (also hides Browser, History and navigation bar) | `full` |
+| `chrome` | `full`, `folded` (ribbon tabs only), `minimal` (also hides Browser, History and navigation bar) | `folded`, and `minimal` in `view` mode |
 | `id` | Namespace for URL state | `part` |
 
 | Event | Detail |
