@@ -129,6 +129,19 @@ test("complete element workflow on two elements", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("the chip turns into Retry when a design cannot open", async ({ page }) => {
+  await page.goto("/examples/site/", { waitUntil: "domcontentloaded" });
+  const bracket = page.locator("part-frame#bracket");
+  await bracket.locator(".pf-open").waitFor({ timeout: 30_000 });
+  // A design that is not there: SolidCraft boots, the import fails.
+  await bracket.evaluate(element => element.setAttribute("src", "../parts/bracket/missing.sc.json"));
+  await bracket.locator(".pf-open").click();
+  await expect(bracket.locator(".pf-open")).toHaveText(/Retry SolidCraft/, { timeout: 180_000 });
+  await expect(bracket.locator(".pf-status")).toHaveClass(/pf-status-error/);
+  // The failed design has no baked assets, so no stale preview of it is shown.
+  await expect(bracket.locator("model-viewer[data-partframe-preview]")).toHaveCount(0);
+});
+
 test("stale baked preview is skipped after SolidCraft changes the design", async ({ page }, testInfo) => {
   const cli = process.env.SOLIDCRAFT_CLI;
   test.skip(!cli, "SOLIDCRAFT_CLI is required for the source-changing R10 test");

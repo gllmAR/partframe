@@ -526,6 +526,8 @@ export class PartFrameElement extends HTMLElement {
 
   private async showBakedPreview(): Promise<void> {
     if (this.frame) return;
+    // A new source means a different design: never leave the previous model up.
+    this.root.querySelector<HTMLElement>(".pf-preview-slot")!.replaceChildren();
     const src = new URL(this.source(), document.baseURI);
     // Only a design has baked assets: a STEP, STL or GLB source is opened by
     // SolidCraft itself and must not probe a neighbouring `out/` (R10).
