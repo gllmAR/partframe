@@ -4,7 +4,19 @@
 export interface PartframeLinkOptions {
   solidcraft?: string;
   loading?: "visible" | "eager" | "interaction";
+  /** Frame chrome for link-mounted elements: full, folded or minimal. */
+  chrome?: "full" | "folded" | "minimal";
   baked?: (href: string) => string | undefined;
+}
+
+/** The attributes an upgraded link's `<part-frame>` gets, or none. */
+export interface LinkFrameAttributes {
+  src: string;
+  mode: "configure" | "view";
+  loading: "visible" | "eager" | "interaction";
+  solidcraft?: string;
+  chrome?: "full" | "folded" | "minimal";
+  baked?: string;
 }
 
 const DESIGN = new Set([".sc", ".sc.json", ".solidcraft", ".scprt", ".scasm"]);
@@ -17,6 +29,24 @@ function extension(url: URL): string {
   if (pathname.endsWith(".sc.json")) return ".sc.json";
   const dot = pathname.lastIndexOf(".");
   return dot >= 0 ? pathname.slice(dot) : "";
+}
+
+/**
+ * What a link becomes, as data: a design opens a configurator, a drawing or an
+ * exchange model opens the view, and every default is the element's own.
+ */
+export function frameAttributes(href: string, url: URL, options: PartframeLinkOptions = {}): LinkFrameAttributes | undefined {
+  const kind = extension(url);
+  if (!(DESIGN.has(kind) || DRAWING.has(kind) || MODEL.has(kind))) return undefined;
+  const baked = options.baked?.(href);
+  return {
+    src: url.href,
+    mode: DESIGN.has(kind) ? "configure" : "view",
+    loading: options.loading ?? "interaction",
+    ...(options.solidcraft ? { solidcraft: options.solidcraft } : {}),
+    ...(options.chrome ? { chrome: options.chrome } : {}),
+    ...(baked ? { baked } : {}),
+  };
 }
 
 function caption(url: string, label: string): HTMLElement {
@@ -62,17 +92,13 @@ export function mountMarkdownLinks(root: ParentNode, options: PartframeLinkOptio
       object.className = "partframe-document";
       object.textContent = "Open the drawing using the download link below.";
       replacement = object;
-    } else if (DESIGN.has(kind) || DRAWING.has(kind) || MODEL.has(kind)) {
-      const frame = document.createElement("part-frame");
-      frame.setAttribute("src", url.href);
-      // Left unset, the element finds the site's installed build and the
-      // design's own baked folder, exactly as a fence does.
-      if (options.solidcraft) frame.setAttribute("solidcraft", options.solidcraft);
-      frame.setAttribute("loading", options.loading ?? "interaction");
-      frame.setAttribute("mode", DESIGN.has(kind) ? "configure" : "view");
-      const baked = options.baked?.(href);
-      if (baked) frame.setAttribute("baked", baked);
-      replacement = frame;
+    } else {
+      const attributes = frameAttributes(href, url, options);
+      if (attributes) {
+        const frame = document.createElement("part-frame");
+        for (const [name, value] of Object.entries(attributes)) frame.setAttribute(name, value);
+        replacement = frame;
+      }
     }
     if (replacement) anchor.replaceWith(figure(anchor, replacement, href));
   }

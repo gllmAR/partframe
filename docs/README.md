@@ -107,6 +107,10 @@ src=examples/parts/bracket/bracket.sc.json mode=view loading=interaction chrome=
 ```
 ````
 
+A site can set the same choice for upgraded links, without touching a fence:
+`window.$docsify.partframe = { chrome: "minimal" }` (beside `solidcraft`,
+`loading` and `baked`, all optional).
+
 `chrome="folded"` runs `view.ribbon_tabs_only`; `chrome="minimal"` also runs
 `view.browser`, `view.timeline` and `view.navigation_bar` with `visible: false`.
 Both run once the design is open, use only registered SolidCraft commands, and

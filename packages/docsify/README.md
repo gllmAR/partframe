@@ -16,8 +16,10 @@ Download captions remain available.
 That is the whole setup. Fences and links resolve the site's installed build
 from `partframe.web.json` (written by `partframe update`) and each design's
 baked folder from its own `out/`; no `$docsify.partframe` options are needed.
-The options exist for a one-off page (`{ solidcraft, loading, baked }`), and
-`window.$docsify.partframe` is left unset on the documentation site itself.
+The options exist for a one-off page (`{ solidcraft, loading, chrome, baked }`):
+`chrome` is `full`, `folded` or `minimal` for link-mounted elements, `baked` maps
+a link to its baked folder. `window.$docsify.partframe` is left unset on the
+documentation site itself.
 Use docsh `filelist` tags to generate links from actual files. No module
 import or second partframe script is required.
 
