@@ -101,7 +101,16 @@ Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
   (`.commands.json`) is a separate, non-design editor and must validate command
   names against the pinned `commands --schemas` output.
 
-### D. Woodpecker plugin
+### D. CI packaging
+
+GitHub is the shipping CI (see [`ci.md`](ci.md)): `.github/workflows/update.yml`
+is the R9 loop (scheduled `update` + `doctor` + one pull request) and
+`.github/workflows/partframe-site.yml` with `.github/actions/partframe` bakes a
+site repository's designs. Its action command path and pull-request step are
+verified in a probe; an actual Actions run is not, and the Pages/Jekyll race
+stays P0.1.
+
+The Woodpecker image is kept for Codeberg mirrors, as the SDD targets both:
 
 - ~~Provide the bake image and scheduled update job described in WP10~~ — the
   image is `woodpecker/Dockerfile` with one entrypoint for `bake`, `update` and

@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 partframe contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+name: partframe
+description: Bake a site's SolidCraft designs, update its pinned release, or check for drift
+
+# Runs the published partframe CLI from this repository at `ref`, in the job's
+# own workspace. Nothing is published to npm yet, so the action fetches and
+# builds partframe itself (about a minute) instead of installing a package.
+inputs:
+  step:
+    description: bake, update or doctor
+    default: bake
+  ref:
+    description: partframe branch, tag or commit to run
+    default: main
+  workspace:
+    description: Directory holding partframe.json and the designs
+    default: "."
+  to:
+    description: SolidCraft release to install (update only)
+    default: ""
+  channel:
+    description: stable or edge (update only; default is partframe.json's)
+    default: ""
+  node-version:
+    description: Node.js version
+    default: "22"
+  pnpm-version:
+    description: pnpm version
+    default: "10.33.0"
+
+outputs:
+  version:
+    description: The SolidCraft release the site is pinned to, after the step
+    value: ${{ steps.run.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Fetch partframe ${{ inputs.ref }}
+      shell: bash
+      env:
+        PARTFRAME_REF: ${{ inputs.ref }}
+      run: |
+        set -euo pipefail
+        dir="$RUNNER_TEMP/partframe"
+        rm -rf "$dir"
+        git init --quiet "$dir"
+        git -C "$dir" remote add origin https://github.com/gllmAR/partframe.git
+        git -C "$dir" fetch --quiet --depth 1 origin "$PARTFRAME_REF"
+        git -C "$dir" checkout --quiet FETCH_HEAD
+        echo "PARTFRAME_DIR=$dir" >> "$GITHUB_ENV"
+
+    - name: Build partframe
+      shell: bash
+      env:
+        PNPM_VERSION: ${{ inputs.pnpm-version }}
+      run: |
+        set -euo pipefail
+        corepack enable
+        corepack prepare "pnpm@${PNPM_VERSION}" --activate
+        cd "$PARTFRAME_DIR"
+        pnpm install --frozen-lockfile
+        pnpm build
+
+    - name: Install Chromium for update's smoke test
+      if: inputs.step == 'update'
+      shell: bash
+      run: cd "$PARTFRAME_DIR" && pnpm exec playwright install --with-deps chromium
+
+    - name: Run partframe ${{ inputs.step }}
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.workspace }}
+      env:
+        STEP: ${{ inputs.step }}
+        TO: ${{ inputs.to }}
+        CHANNEL: ${{ inputs.channel }}
+      run: |
+        set -euo pipefail
+        args=()
+        if [ -n "${TO}" ]; then args+=(--to "$TO"); fi
+        if [ -n "${CHANNEL}" ]; then args+=(--channel "$CHANNEL"); fi
+        node "$PARTFRAME_DIR/packages/cli/dist/cli.js" "$STEP" "${args[@]+"${args[@]}"}"
+        if [ -f partframe.lock ]; then
+          node -e 'const {readFileSync}=require("node:fs"); const lock=JSON.parse(readFileSync("partframe.lock","utf8")); console.log(`version=${lock.solidcraft}`)' >> "$GITHUB_OUTPUT"
+        fi

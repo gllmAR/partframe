@@ -2,7 +2,7 @@
 # See README for all options.
 
 [exclude]
-dirs = ["vendor", "docsh"]
+dirs = ["vendor", "docsh", "woodpecker"]
 
 # Top navbar: pages opt in with `navbar: 1` frontmatter.
 # (Keep the generator enabled: index.html loads /_navbar.md, so a

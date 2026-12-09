@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://gllmAR.github.io/partframe/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://gllmAR.github.io/partframe/.partframe/cli/0.58.0/</loc>
@@ -18,11 +18,11 @@
   </url>
   <url>
     <loc>https://gllmAR.github.io/partframe/docs/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://gllmAR.github.io/partframe/docs/IMPLEMENTATION</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://gllmAR.github.io/partframe/docs/SDD</loc>
@@ -31,6 +31,10 @@
   <url>
     <loc>https://gllmAR.github.io/partframe/docs/authoring</loc>
     <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://gllmAR.github.io/partframe/docs/ci</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://gllmAR.github.io/partframe/docs/spikes</loc>

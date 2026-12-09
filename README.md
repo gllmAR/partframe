@@ -122,6 +122,7 @@ verifier also checks and runs SolidCraft's own example scripts.
 - [Agent guide](AGENTS.md) — architecture, contracts, testing, and contribution rules
 - [Documentation](docs/README.md) — live configurators, fence reference
 - [Authoring a part](docs/authoring.md) — parameters, configuration columns, rules, drawings
+- [CI on GitHub](docs/ci.md) — bake workflow, reusable site workflow, scheduled update PR
 - [SDD and requirements](docs/SDD.md)
 - [Upstream spike results](docs/spikes.md)
 - [Implementation handoff](docs/IMPLEMENTATION.md)

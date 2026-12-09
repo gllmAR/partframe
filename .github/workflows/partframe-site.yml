@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: 2026 partframe contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+name: partframe site
+
+# Reusable workflow for a site that keeps its designs in Git: bake them on every
+# push. Call it from the site's own workflow:
+#
+#   jobs:
+#     bake:
+#       uses: gllmAR/partframe/.github/workflows/partframe-site.yml@main
+#       with:
+#         artifact-name: baked
+#
+on:
+  workflow_call:
+    inputs:
+      step:
+        description: bake, update or doctor
+        type: string
+        default: bake
+      ref:
+        description: partframe ref to run
+        type: string
+        default: main
+      workspace:
+        description: Directory holding partframe.json
+        type: string
+        default: "."
+      to:
+        description: SolidCraft release to install (update only)
+        type: string
+        default: ""
+      channel:
+        description: stable or edge (update only)
+        type: string
+        default: ""
+      artifact-name:
+        description: "Upload the baked folders under this name; empty means no upload"
+        type: string
+        default: ""
+    outputs:
+      version:
+        description: The SolidCraft release the site is pinned to
+        value: ${{ jobs.bake.outputs.version }}
+
+permissions:
+  contents: read
+
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.partframe.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: gllmAR/partframe/.github/actions/partframe@main
+        id: partframe
+        with:
+          step: ${{ inputs.step }}
+          ref: ${{ inputs.ref }}
+          workspace: ${{ inputs.workspace }}
+          to: ${{ inputs.to }}
+          channel: ${{ inputs.channel }}
+      - if: inputs.artifact-name != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: |
+            **/out/manifest.json
+            **/out/presets/**
+            **/out/sheets/**
+            **/out/default.glb
+          if-no-files-found: warn
