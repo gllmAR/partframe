@@ -51,6 +51,10 @@ Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
 - Add a GitHub Actions test job on every push to `main`: Node 22, pnpm locked
   install, unit tests, REUSE, both upstream verifiers, bake, transactional
   update/doctor, Chromium and Firefox browser tests, VSCodium integration, VSIX.
+- Every job now carries a timeout (`release.yml` test 90 min, release 15; Pages
+  60; scheduled update 60), so a wedged VSCodium or Chromium run cannot hold a
+  runner for six hours. `pnpm verify` runs the local definition of done: build,
+  unit tests, the packed-artifact check and the Pages allow-list check.
 - Add a release job gated on that test job. Tag `v0.1.0-<run>-<attempt>` as a
   prerelease and attach CLI/npm archives, the two browser bundles and VSIX.
   Every green push gets a release; a failed test job publishes nothing.

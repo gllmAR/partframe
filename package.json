@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.33.0",
-  "engines": { "node": ">=22 <27" },
+  "engines": {
+    "node": ">=22 <27"
+  },
   "scripts": {
     "build": "pnpm --recursive --if-present build",
     "test": "pnpm --recursive --if-present test",
@@ -15,7 +17,8 @@
     "bake": "node packages/cli/dist/cli.js bake",
     "changeset": "changeset",
     "version": "changeset version && pnpm install --lockfile-only",
-    "release": "pnpm build && changeset publish"
+    "release": "pnpm build && changeset publish",
+    "verify": "pnpm build && pnpm test && node scripts/verify-packages.mjs && node scripts/verify-pages-artifact.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.8",

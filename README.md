@@ -101,8 +101,7 @@ Requirements: Node.js 22 LTS, pnpm 10, `unzip`, and a pinned SolidCraft CLI.
 
 ```sh
 pnpm install
-pnpm build
-pnpm test
+pnpm verify                 # build, unit tests, packed artifacts, Pages allow-list
 SOLIDCRAFT_CLI=/path/to/solidcraft-cli pnpm build:parts
 node examples/verify-parts.mjs --cli /path/to/solidcraft-cli
 node scripts/verify-packages.mjs
