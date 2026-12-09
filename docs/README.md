@@ -42,7 +42,8 @@ this page's URL. `params` narrows the panel to four controls; `preset` starts on
 one row.
 
 Until SolidCraft opens, the baked preview is the viewer: drag to orbit, scroll
-or pinch to zoom, and the small chip in the corner opens the editor. The ribbon
+or pinch to zoom, or focus the stage and use the arrow keys (`+`/`-` zoom, Home
+resets); the small chip in the corner opens the editor. The ribbon
 starts folded — `chrome` defaults to `folded`, and a `mode="view"` element
 starts with `minimal` (tabs only, no Browser or History) — so a page shows the
 model, not a toolbar.

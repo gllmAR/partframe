@@ -51,6 +51,8 @@ const STYLE = `
 .pf-open svg { width:15px; height:15px; flex:none; }
 .pf-spinner { width:13px; height:13px; border:2px solid #c3c9d1; border-top-color:#68707b; border-radius:50%; animation:pf-spin .8s linear infinite; }
 @keyframes pf-spin { to { transform:rotate(360deg); } }
+.pf-stage:focus-visible { outline:2px solid #cc3333; outline-offset:-2px; }
+.pf-hint { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
 @media (prefers-reduced-motion: reduce) { .pf-spinner { animation-duration:2.4s; } }
 .pf-preview { position:absolute; inset:0; width:100%; height:100%; }
 .pf-toolbar { display:flex; gap:.5rem; align-items:center; padding:.5rem .75rem; border-top:1px solid #e6e9ee; background:var(--pf-bg,#fff); }
@@ -140,10 +142,13 @@ export class PartFrameElement extends HTMLElement {
   connectedCallback(): void {
     if (this.connected) return;
     this.connected = true;
-    this.root.innerHTML = `<style>${STYLE}</style><div class="pf-shell"><div class="pf-stage"><div class="pf-preview-slot"></div><div class="pf-frame"></div><div class="pf-placeholder"><button class="pf-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.6 3.2 7v10L12 21.4 20.8 17V7L12 2.6Zm0 2.3 6.5 3.3L12 11.5 5.5 8.2 12 4.9ZM5.3 10.2l5.6 2.8v5.9l-5.6-2.8v-5.9Zm7.8 8.7v-5.9l5.6-2.8v5.9l-5.6 2.8Z"/></svg><span class="pf-open-label">Open in SolidCraft</span></button></div></div><div class="pf-panel-slot"></div><div class="pf-toolbar"><button type="button" class="pf-commit">Commit</button><button type="button" class="pf-export">Export STEP</button><span class="pf-status" role="status" aria-live="polite"></span></div></div>`;
+    this.root.innerHTML = `<style>${STYLE}</style><div class="pf-shell"><div class="pf-stage" role="group" aria-label="3D preview"><span class="pf-hint" id="pf-hint">Arrow keys orbit the model, plus and minus zoom. Open in SolidCraft for the full editor.</span><div class="pf-preview-slot"></div><div class="pf-frame"></div><div class="pf-placeholder"><button class="pf-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.6 3.2 7v10L12 21.4 20.8 17V7L12 2.6Zm0 2.3 6.5 3.3L12 11.5 5.5 8.2 12 4.9ZM5.3 10.2l5.6 2.8v5.9l-5.6-2.8v-5.9Zm7.8 8.7v-5.9l5.6-2.8v5.9l-5.6 2.8Z"/></svg><span class="pf-open-label">Open in SolidCraft</span></button></div></div><div class="pf-panel-slot"></div><div class="pf-toolbar"><button type="button" class="pf-commit">Commit</button><button type="button" class="pf-export">Export STEP</button><span class="pf-status" role="status" aria-live="polite"></span></div></div>`;
     this.root.querySelector<HTMLButtonElement>(".pf-commit")!.addEventListener("click", () => void this.commit().catch(() => {}));
     this.root.querySelector<HTMLButtonElement>(".pf-export")!.addEventListener("click", () => void this.exportFile("step").catch(() => {}));
     this.root.querySelector<HTMLButtonElement>(".pf-open")!.addEventListener("click", () => void this.load().catch(() => {}));
+    const stage = this.root.querySelector<HTMLElement>(".pf-stage")!;
+    stage.setAttribute("aria-describedby", "pf-hint");
+    stage.addEventListener("keydown", event => this.previewKey(event));
     if (this.getAttribute("mode") === "view") this.root.querySelector<HTMLElement>(".pf-panel-slot")!.hidden = true;
     this.configureLoading();
   }
@@ -261,6 +266,7 @@ export class PartFrameElement extends HTMLElement {
     // frame it once, after the preset and URL values have rebuilt it.
     try { await this.frame.execute("view.fit", {}); } catch { /* cosmetic */ }
     this.root.querySelector<HTMLElement>(".pf-preview-slot")!.replaceChildren();
+    this.root.querySelector<HTMLElement>(".pf-stage")!.removeAttribute("tabindex");
     this.root.querySelector<HTMLElement>(".pf-placeholder")!.hidden = true;
     try {
       const response = await fetch(new URL("build.json", new URL(solidcraft, document.baseURI)));
@@ -461,6 +467,44 @@ export class PartFrameElement extends HTMLElement {
     } else if (!busy && spinner) spinner.remove();
   }
 
+  /** Orbit and zoom the baked preview from the keyboard (there is no SolidCraft yet). */
+  private previewKey(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    const viewer = this.previewViewer();
+    if (!viewer || this.frame) return;
+    const orbit = this.orbit();
+    let handled = true;
+    switch (event.key) {
+      case "ArrowLeft": orbit.azimuth -= 10; break;
+      case "ArrowRight": orbit.azimuth += 10; break;
+      case "ArrowUp": orbit.elevation = Math.min(160, orbit.elevation + 5); break;
+      case "ArrowDown": orbit.elevation = Math.max(20, orbit.elevation - 5); break;
+      case "+": case "=": orbit.fieldOfView = Math.max(15, orbit.fieldOfView - 5); break;
+      case "-": case "_": orbit.fieldOfView = Math.min(60, orbit.fieldOfView + 5); break;
+      case "Home": Object.assign(orbit, { azimuth: 35, elevation: 65, fieldOfView: 35 }); break;
+      default: handled = false;
+    }
+    if (!handled) return;
+    event.preventDefault();
+    viewer.setAttribute("camera-orbit", `${orbit.azimuth}deg ${orbit.elevation}deg auto`);
+    viewer.setAttribute("field-of-view", `${orbit.fieldOfView}deg`);
+  }
+
+  private previewViewer(): HTMLElement | undefined {
+    return this.root.querySelector<HTMLElement>(".pf-preview-slot model-viewer") ?? undefined;
+  }
+
+  /** Current orbit, falling back to the angles `showBakedPreview` sets. */
+  private orbit(): { azimuth: number; elevation: number; fieldOfView: number } {
+    const viewer = this.previewViewer();
+    const [azimuth, elevation] = (viewer?.getAttribute("camera-orbit") ?? "35deg 65deg auto").split(/\s+/);
+    return {
+      azimuth: Number.parseFloat(azimuth ?? "35") || 35,
+      elevation: Number.parseFloat(elevation ?? "65") || 65,
+      fieldOfView: Number.parseFloat(viewer?.getAttribute("field-of-view") ?? "35") || 35,
+    };
+  }
+
   private status(message: string, kind: "ok" | "error" = "ok"): void {
     const status = this.root.querySelector<HTMLElement>(".pf-status");
     if (!status) return;
@@ -516,6 +560,7 @@ export class PartFrameElement extends HTMLElement {
     viewer.setAttribute("data-partframe-preview", "");
     viewer.className = "pf-preview";
     this.root.querySelector<HTMLElement>(".pf-preview-slot")!.replaceChildren(viewer);
+    this.root.querySelector<HTMLElement>(".pf-stage")!.setAttribute("tabindex", "0");
     if (!this.frame) this.status("Preview");
   }
 }

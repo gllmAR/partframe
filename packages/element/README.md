@@ -16,7 +16,8 @@ attributes still override both for a one-off page. Falls back to
 
 Opening a design ends with `view.fit`, so the part is framed whatever camera
 the editor saved. The baked preview is the viewer until SolidCraft opens: it orbits and zooms with
-the pointer, and a small chip in the corner (`Open in SolidCraft`, or a spinner
+the pointer or the keyboard (focus the stage; arrows orbit, `+`/`-` zoom, Home
+resets), and a small chip in the corner (`Open in SolidCraft`, or a spinner
 while it loads, `Retry SolidCraft` after a failure) is the only overlay. The
 ribbon is folded by default (`chrome="folded"`, and `minimal` in `view` mode,
 which also hides the Browser, History bar and navigation bar); `chrome="full"`

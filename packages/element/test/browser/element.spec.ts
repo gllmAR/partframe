@@ -51,6 +51,20 @@ test("complete element workflow on two elements", async ({ page }) => {
   const box = await chip.boundingBox();
   expect(box?.width ?? 0).toBeLessThan(260);
 
+  // The preview is usable without a mouse: the stage is focusable, described,
+  // and orbits/zooms from the keyboard while SolidCraft is not loaded.
+  const stage = page.locator("part-frame#bracket .pf-stage");
+  await expect(stage).toHaveAttribute("tabindex", "0");
+  await expect(stage).toHaveAttribute("aria-describedby", "pf-hint");
+  const viewer = page.locator("part-frame#bracket model-viewer[data-partframe-preview]");
+  const orbitBefore = Number.parseFloat((await viewer.getAttribute("camera-orbit")) ?? "0");
+  const viewBefore = Number.parseFloat((await viewer.getAttribute("field-of-view")) ?? "35");
+  await stage.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("+");
+  await expect.poll(async () => Number.parseFloat((await viewer.getAttribute("camera-orbit")) ?? "0")).toBeGreaterThan(orbitBefore);
+  await expect.poll(async () => Number.parseFloat((await viewer.getAttribute("field-of-view")) ?? "35")).toBeLessThan(viewBefore);
+
   const length = page.locator("part-frame#plate input[name='length']");
   await length.fill("120 mm");
   await length.press("Tab");
