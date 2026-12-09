@@ -62,6 +62,9 @@ Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
 ### B. Complete browser matrix
 
 - Run all current Playwright tests with `PF_FIREFOX=1` in addition to Chromium.
+  Local matrix on 2026-12-08: 24 tests across both browsers — 22 passed, the two
+  R10 stale-preview tests skipped without `SOLIDCRAFT_CLI` and passing in
+  **both** browsers with the pinned CLI. `downloads.spec.ts` runs in both.
 - Keep `docs.spec.ts` green: it tests the shipped documentation page, not a
   fixture, so a docs edit that breaks a fence, a link or the route-query URL
   state fails the matrix.
