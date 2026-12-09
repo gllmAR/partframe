@@ -51,6 +51,8 @@ jobs:
         run: pnpm build:parts
       - name: Generate docsh links
         run: ./docsh/docsh.sh run
+      - name: Verify the artifact allow-list
+        run: node scripts/verify-pages-artifact.mjs
       - name: Assemble static allow-list
         run: |
           mkdir -p /tmp/partframe-site/packages/element /tmp/partframe-site/packages/docsify

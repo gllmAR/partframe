@@ -38,7 +38,9 @@ sources and distribution.
    an upstream native-drawing export method lands. A view-only `.scdwg` editor
    must not be presented as complete (R8).
 3. **Container Commit.** `.sc` export is JSON, so the extension converts with
-   the pinned CLI. The code path exists; it still needs its integration test.
+   the pinned CLI. Covered: `packages/vscode/test/integration.mjs` runs the
+   native and the container session, and the container stays a ZIP with the
+   committed value readable by the CLI.
 
 Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
 
@@ -56,6 +58,9 @@ Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
   bundles and SolidCraft before `docsh run`, or generated filelist links will
   point at missing artifacts. Package only the static allow-list, never
   `node_modules`, `.partframe`, test output or `.git`.
+  `scripts/verify-pages-artifact.mjs` reads that copy list out of `pages.yml`,
+  requires every needed path to exist, and refuses generated output or
+  repository metadata; it runs as a step before assembly (18 paths locally).
 - Add npm/Open VSX publishing only with the corresponding secrets. GitHub
   releases work without those secrets and are the required per-push baseline.
 
