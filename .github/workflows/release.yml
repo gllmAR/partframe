@@ -41,6 +41,8 @@ jobs:
         run: pnpm build
       - name: Run unit tests
         run: pnpm test
+      - name: Verify the packed packages install and run
+        run: node scripts/verify-packages.mjs
       - name: Check REUSE compliance
         run: reuse lint
       - name: Install browser runtimes

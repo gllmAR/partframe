@@ -105,12 +105,19 @@ pnpm build
 pnpm test
 SOLIDCRAFT_CLI=/path/to/solidcraft-cli pnpm build:parts
 node examples/verify-parts.mjs --cli /path/to/solidcraft-cli
+node scripts/verify-packages.mjs
 node examples/verify-upstream.mjs --cli /path/to/solidcraft-cli
 node packages/cli/dist/cli.js update --to 0.58.0
 node packages/cli/dist/cli.js doctor
 PARTFRAME_CHROMIUM=/path/to/chromium pnpm test:browser
 reuse lint
 ```
+
+`verify-packages.mjs` packs all five workspace packages, installs them into a
+throwaway consumer (host and panel through overrides, because their workspace
+versions are not on npm yet) and checks that the CLI prints its usage — through
+its real path and through a symlink — that the element bundle defines
+`<part-frame>`, and that the docsify bundle is the classic-script build.
 
 The three reference parts cover presets, ranges, allowed values, text,
 suppression, driven dimensions, embedded and linked drawings. The upstream

@@ -2,7 +2,9 @@
 // SPDX-FileCopyrightText: 2026 partframe contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { realpathSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { bakeProject } from "./bake.js";
 import { doctorProject } from "./doctor.js";
 import { PartframeError } from "./errors.js";
@@ -81,6 +83,20 @@ export async function main(argv = process.argv): Promise<number> {
   }
 }
 
-if (import.meta.url === new URL(`file://${path.resolve(process.argv[1] ?? "")}`).href) {
+// Run only as the entry point. Node resolves symlinks for ES modules, so
+// `import.meta.url` is the real path while `argv[1]` may be a path through a
+// symlinked directory (`npx`, a pnpm store, macOS's /tmp or /var); compare the
+// real paths, or the CLI silently does nothing.
+function isEntryPoint(): boolean {
+  const invoked = process.argv[1];
+  if (!invoked) return false;
+  try {
+    return realpathSync(invoked) === fileURLToPath(import.meta.url);
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) {
   process.exitCode = await main();
 }
