@@ -100,7 +100,15 @@ Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
 
 ### D. Woodpecker plugin
 
-- Provide the bake image and scheduled update job described in WP10.
+- ~~Provide the bake image and scheduled update job described in WP10~~ — the
+  image is `woodpecker/Dockerfile` with one entrypoint for `bake`, `update` and
+  `doctor` (`woodpecker/entrypoint.sh`, settings as `PLUGIN_*`). Verified in the
+  built image on Docker 29.5 (`linux/arm64`): a full `update --to 0.58.0` that
+  downloaded and checksum-verified both Linux archives, rebaked the three
+  designs and passed the editor-embed smoke test; `bake` reported three designs;
+  `doctor` found no drift; and both dispatch paths (`PLUGIN_STEP`, positional
+  argument) select the step. The pull-request path is **unverified** — it needs
+  a live Forgejo project and token.
 - The scheduled job runs update + full fixture tests, commits the new lock and
   rebaked outputs, and opens one PR. Failed checksum/smoke leaves no PR change.
 - Keep GitHub per-push releases and Codeberg/Woodpecker releases on the same
