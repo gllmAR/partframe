@@ -94,9 +94,15 @@ Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
   without instrumentation; do not claim refresh works.
 - Test `partframe.update` against a local fake release server, including a bad
   checksum, and verify the previous global-storage installation stays live.
-- Package with `vsce package --no-dependencies`; install the VSIX into a clean
-  VSCodium profile and rerun native open/Commit. This catches dependencies that
-  worked only from the monorepo.
+- ~~Package with `vsce package --no-dependencies`~~ — `packages/vscode/test/vsix.mjs`
+  packages the VSIX and checks what an editor will find in it: the custom editor
+  and its four commands, the settings, the engine range, a six-file archive with
+  readme/LICENSE, and a bundle that requires no workspace package and no
+  `partframe` at run time (the CLI is bundled, so it is now a dev dependency).
+  Wired into `release.yml`. The *clean-profile round trip* stays open: on macOS
+  `codium --install-extension … --extensions-dir … --user-data-dir …` exits 0
+  without installing while a VSCodium window is running, and the editor harness
+  that would drive open/edit/Commit is unstable here (see B).
 - Add `.scdwg` only after its write contract passes (above). Recipe preview
   (`.commands.json`) is a separate, non-design editor and must validate command
   names against the pinned `commands --schemas` output.

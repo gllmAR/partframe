@@ -92,10 +92,6 @@ importers:
   packages/panel: {}
 
   packages/vscode:
-    dependencies:
-      partframe:
-        specifier: workspace:*
-        version: link:../cli
     devDependencies:
       '@types/node':
         specifier: ^22.19.3
@@ -109,6 +105,9 @@ importers:
       esbuild:
         specifier: ^0.27.2
         version: 0.27.7
+      partframe:
+        specifier: workspace:*
+        version: link:../cli
 
 packages:
 

@@ -6,36 +6,82 @@
   "private": true,
   "description": "Native .sc.json SolidCraft custom editor for VSCodium and VS Code",
   "license": "AGPL-3.0-or-later",
-  "repository": { "type": "git", "url": "https://codeberg.org/gllm/partframe" },
-  "files": ["dist/extension.js", "README.md", "LICENSE"],
+  "repository": {
+    "type": "git",
+    "url": "https://codeberg.org/gllm/partframe"
+  },
+  "files": [
+    "dist/extension.js",
+    "README.md",
+    "LICENSE"
+  ],
   "type": "commonjs",
   "main": "./dist/extension.js",
-  "engines": { "vscode": "^1.100.0", "node": ">=22 <27" },
-  "activationEvents": ["onCustomEditor:partframe.design", "onCommand:partframe.commit", "onCommand:partframe.export", "onCommand:partframe.editInSolidCraft", "onCommand:partframe.update"],
-  "categories": ["Custom Editors"],
+  "engines": {
+    "vscode": "^1.100.0",
+    "node": ">=22 <27"
+  },
+  "activationEvents": [
+    "onCustomEditor:partframe.design",
+    "onCommand:partframe.commit",
+    "onCommand:partframe.export",
+    "onCommand:partframe.editInSolidCraft",
+    "onCommand:partframe.update"
+  ],
+  "categories": [
+    "Custom Editors"
+  ],
   "contributes": {
     "customEditors": [
       {
         "viewType": "partframe.design",
         "displayName": "SolidCraft design",
         "selector": [
-          { "filenamePattern": "*.sc.json" },
-          { "filenamePattern": "*.sc" }
+          {
+            "filenamePattern": "*.sc.json"
+          },
+          {
+            "filenamePattern": "*.sc"
+          }
         ],
         "priority": "default"
       }
     ],
     "commands": [
-      { "command": "partframe.commit", "title": "partframe: Commit design" },
-      { "command": "partframe.export", "title": "partframe: Export current configuration" },
-      { "command": "partframe.editInSolidCraft", "title": "partframe: Edit in SolidCraft" },
-      { "command": "partframe.update", "title": "partframe: Update SolidCraft" }
+      {
+        "command": "partframe.commit",
+        "title": "partframe: Commit design"
+      },
+      {
+        "command": "partframe.export",
+        "title": "partframe: Export current configuration"
+      },
+      {
+        "command": "partframe.editInSolidCraft",
+        "title": "partframe: Edit in SolidCraft"
+      },
+      {
+        "command": "partframe.update",
+        "title": "partframe: Update SolidCraft"
+      }
     ],
     "configuration": {
       "title": "partframe",
       "properties": {
-        "partframe.solidcraftApp": { "type": "string", "default": "", "description": "SolidCraft desktop executable. Uses the platform default when empty." },
-        "partframe.channel": { "type": "string", "enum": ["stable", "edge"], "default": "stable", "description": "SolidCraft release channel used on first use and explicit updates." }
+        "partframe.solidcraftApp": {
+          "type": "string",
+          "default": "",
+          "description": "SolidCraft desktop executable. Uses the platform default when empty."
+        },
+        "partframe.channel": {
+          "type": "string",
+          "enum": [
+            "stable",
+            "edge"
+          ],
+          "default": "stable",
+          "description": "SolidCraft release channel used on first use and explicit updates."
+        }
       }
     }
   },
@@ -43,8 +89,14 @@
     "build": "tsc -p tsconfig.json && esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node22 --external:vscode --external:playwright --outfile=dist/extension.js",
     "test": "vitest run --passWithNoTests",
     "package": "vsce package --no-dependencies",
-    "test:integration": "node test/integration.mjs"
+    "test:integration": "node test/integration.mjs",
+    "test:vsix": "node test/vsix.mjs"
   },
-  "dependencies": { "partframe": "workspace:*" },
-  "devDependencies": { "@types/node": "^22.19.3", "@types/vscode": "^1.100.0", "@vscode/vsce": "^3.7.1", "esbuild": "^0.27.2" }
+  "devDependencies": {
+    "@types/node": "^22.19.3",
+    "@types/vscode": "^1.100.0",
+    "@vscode/vsce": "^3.7.1",
+    "esbuild": "^0.27.2",
+    "partframe": "workspace:*"
+  }
 }
