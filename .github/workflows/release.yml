@@ -82,6 +82,17 @@ jobs:
       - name: Verify the packaged VSIX
         run: pnpm --filter partframe-vscode test:vsix
 
+      - name: Upload browser traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-traces
+          path: |
+            packages/element/test-output/**
+            packages/element/test-results/**
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Install VSCodium
         run: |
           curl -fL --retry 3 https://github.com/VSCodium/vscodium/releases/latest/download/codium-linux-x64.tar.gz -o /tmp/codium.tar.gz

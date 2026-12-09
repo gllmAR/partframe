@@ -77,6 +77,13 @@ Record new spikes in `docs/spikes.md` and correct the SDD when upstream differs.
   no web build is served.
 - Keep the current explicit upstream-error test for live exports. Replace it
   with a byte/download round trip only when #15274 is in the pinned release.
+- A failure must be diagnosable from its artifact: Playwright records `trace`,
+  `screenshot` and `video` with `retain-on-failure` (`preserveOutput:
+  failures-only`, so a green run writes nothing), and `release.yml` uploads
+  `packages/element/test-output` plus `test-results` as `browser-traces` on
+  failure. Checked locally with an intentionally failing spec — it produced
+  `trace.zip`, `test-failed-1.png` and `video.webm`; a passing run left the
+  output directory empty.
 
 ### C. Finish VSCodium native formats
 

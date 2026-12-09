@@ -12,10 +12,17 @@ export default defineConfig({
   expect: { timeout: 30_000 },
   workers: 1,
   reporter: "list",
+  // A failed run must be diagnosable from its artifact alone: trace, screenshot
+  // and video of the failing test, kept only when it fails (roadmap P0.2).
+  outputDir: "./test-output",
+  preserveOutput: "failures-only",
   use: {
     baseURL: "http://127.0.0.1:4173",
     viewport: { width: 1440, height: 1000 },
     actionTimeout: 60_000,
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
     launchOptions: {
       ...(executablePath ? { executablePath } : {}),
       args: ["--enable-unsafe-swiftshader", "--no-sandbox"],
