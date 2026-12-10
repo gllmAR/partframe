@@ -63,6 +63,7 @@ button:hover { background:#f4f5f7; }
 button:focus-visible { outline:2px solid #cc3333; outline-offset:2px; }
 .pf-panel { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:.65rem .9rem; padding:.75rem; }
 .pf-preset, .pf-parameter { display:grid; gap:.3rem; align-content:start; }
+.pf-reset { justify-self:start; padding:.2rem .6rem; font-size:.78rem; color:var(--pf-ink,#20242a); }
 .pf-parameter-label { font-weight:600; }
 .pf-unit { margin-left:.4rem; color:#68707b; font-size:.85em; font-weight:400; }
 .pf-input { display:grid; gap:.35rem; }

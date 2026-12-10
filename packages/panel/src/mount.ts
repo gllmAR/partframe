@@ -131,7 +131,22 @@ export function mountPanel(container: HTMLElement, initial: PanelModel, handlers
       const label = element("label", "pf-preset");
       const title = element("span");
       title.textContent = `Preset${currentModified ? " (modified)" : ""}`;
-      label.append(title, select, error);
+      label.append(title, select);
+      if (currentModified && currentRow) {
+        // One click puts every control back on the active row; the element
+        // confirms with `pf-change` (`modified: false`).
+        const row = currentRow;
+        const reset = element("button", "pf-reset");
+        reset.type = "button";
+        reset.textContent = `Reset to ${row}`;
+        reset.setAttribute("aria-label", `Reset every control to the ${row} preset`);
+        reset.addEventListener("click", event => {
+          event.preventDefault();
+          handlers.onPreset(row);
+        });
+        label.append(reset);
+      }
+      label.append(error);
       root.append(label);
     }
 

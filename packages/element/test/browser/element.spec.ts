@@ -80,6 +80,17 @@ test("complete element workflow on two elements", async ({ page }) => {
   await expect.poll(async () => (await eventRecords(page)).some(event => event.type === "pf-error" && event.id === "plate" && event.detail.code === "OUT_OF_RANGE")).toBe(true);
   await expect(length).toHaveValue("70 mm");
 
+  // A modified preset offers one click back to its stored values.
+  await length.fill("90 mm");
+  await length.press("Tab");
+  await expect(length).toHaveValue("90 mm");
+  const reset = page.locator("part-frame#plate .pf-reset");
+  await expect(reset).toHaveText(/Reset to Small/);
+  await reset.click();
+  await expect(length).toHaveValue("70 mm");
+  await expect.poll(async () => (await eventRecords(page)).some(event => event.type === "pf-change" && event.id === "plate" && event.detail.modified === false)).toBe(true);
+  await expect(page.locator("part-frame#plate .pf-reset")).toHaveCount(0);
+
   await page.locator("part-frame#bracket .pf-open").click();
   await expect.poll(async () => (await eventRecords(page)).some(event => event.type === "pf-ready" && event.id === "bracket"), { timeout: 300_000 }).toBe(true);
 

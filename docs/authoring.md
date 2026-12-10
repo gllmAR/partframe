@@ -54,7 +54,8 @@ never widen it.
 - **Suppression columns** (`features`, or `joints`/`folders`) become switches;
   their key is `suppress:<FeatureName>`.
 - **Rows** become the preset menu. Name them for the buyer (`M4`, `Plain`,
-  `Large`), not for the model (`Row 3`).
+  `Large`), not for the model (`Row 3`). A row whose values a reader has changed
+  is marked "modified" and offers one click back to it (`Reset to <row>`).
 - A row is validated when it is created: a row that would not rebuild — a
   missing sketch, an impossible value — is refused instead of saved broken.
 - Material and appearance columns exist in SolidCraft (`materials`,
