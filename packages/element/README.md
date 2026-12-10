@@ -26,4 +26,8 @@ presets and coalesced parameter edits; hash-checked previews; native JSON
 Commit; and `pf-ready`, `pf-change`, `pf-error`, and `pf-commit` events.
 Live export bytes require upstream #15274; baked downloads work directly.
 
+The shell follows the page: `--pf-bg`, `--pf-ink`, `--pf-accent` (focus rings),
+`--pf-error` and `--pf-radius` are read from the embedding page, with light and
+dark defaults.
+
 License: AGPL-3.0-or-later. `<model-viewer>` retains its upstream license.

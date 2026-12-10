@@ -140,6 +140,14 @@ test("complete element workflow on two elements", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("a page can theme the shell with its own variables", async ({ page }) => {
+  await page.goto("/examples/site/", { waitUntil: "domcontentloaded" });
+  const shell = page.locator("part-frame#bracket .pf-shell");
+  await expect(shell).toHaveCSS("border-radius", "12px");
+  await page.locator("part-frame#bracket").evaluate(element => element.style.setProperty("--pf-radius", "2px"));
+  await expect(shell).toHaveCSS("border-radius", "2px");
+});
+
 test("the chip turns into Retry when a design cannot open", async ({ page }) => {
   await page.goto("/examples/site/", { waitUntil: "domcontentloaded" });
   const bracket = page.locator("part-frame#bracket");
